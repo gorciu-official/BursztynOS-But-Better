@@ -7,9 +7,40 @@ void operator delete(void*) noexcept;
 // Compiler coroutine ABI only. No standard-library implementation, runtime,
 // threads, exceptions or stack switching. Frames use the process allocator.
 namespace std {
-template<class R, class... Args> struct coroutine_traits { using promise_type=typename R::promise_type; };
-template<class P=void> struct coroutine_handle;
+template<class R, class... Args> struct coroutine_traits {
+    using promise_type = typename R::promise_type;
+};
+
+template<class P = void> struct coroutine_handle;
+
+template<> struct coroutine_handle<void> {
+    void *p{};
+    constexpr coroutine_handle() noexcept = default;
+    constexpr coroutine_handle(nullptr_t) noexcept : p(nullptr) {}
+    coroutine_handle &operator=(nullptr_t) noexcept {
+        p = nullptr;
+        return *this;
+    }
+    static coroutine_handle from_address(void *addr) noexcept {
+        coroutine_handle h;
+        h.p = addr;
+        return h;
+    }
+    void *address() const noexcept { return p; }
+    void resume() const { __builtin_coro_resume(p); }
+    void destroy() const { __builtin_coro_destroy(p); }
+    bool done() const { return !p || __builtin_coro_done(p); }
+    explicit operator bool() const noexcept { return p != nullptr; }
+    friend bool operator==(coroutine_handle a, coroutine_handle b) noexcept { return a.p == b.p; }
+    friend bool operator!=(coroutine_handle a, coroutine_handle b) noexcept { return a.p != b.p; }
+};
+
 template<class P> struct coroutine_handle : coroutine_handle<void> {
+    using coroutine_handle<void>::coroutine_handle;
+    coroutine_handle &operator=(nullptr_t) noexcept {
+        this->p = nullptr;
+        return *this;
+    }
     static coroutine_handle from_address(void *addr) noexcept {
         coroutine_handle h;
         h.p = addr;
@@ -22,6 +53,7 @@ template<class P> struct coroutine_handle : coroutine_handle<void> {
         return *static_cast<P*>(__builtin_coro_promise(this->p, alignof(P), false));
     }
 };
+} // namespace std
 namespace Husarz {
 struct WorkDriver;
 inline WorkDriver *running_work{};
