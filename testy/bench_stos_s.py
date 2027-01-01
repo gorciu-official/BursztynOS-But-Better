@@ -5,8 +5,8 @@ No checkout, no worktree, no production build changes; GCC13 -O2, no sanitizers.
 from pathlib import Path
 import subprocess,tempfile,shlex,json,time,platform
 ROOT=Path(__file__).resolve().parents[1]
-OUT=ROOT/'docs/bursztynowa-tarcza/dowody/etap5a-s'
-ref='273d00455b33336452e123e153c3a61c976384a6'
+OUT=ROOT/'docs/bursztynowa-tarcza/dowody/etap5a-s';OUT.mkdir(parents=True,exist_ok=True)
+ref='4d5b7503e38256fe97b33bff19ca5131417ade54'
 db=subprocess.run(['make','-qp'],cwd=ROOT,text=True,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL).stdout
 inc=shlex.split(next(x.split(':=',1)[1] for x in db.splitlines() if x.startswith('HOST_INCLUDES := ')))
 result=[]

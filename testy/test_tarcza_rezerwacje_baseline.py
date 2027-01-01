@@ -16,7 +16,7 @@ printf("Generacje: %u; wolne domeny: %u\\n",n,t.wolne_domeny());}
 '''
 with tempfile.TemporaryDirectory(prefix='tarcza-baseline-model-') as td:
  p=Path(td);(p/path).parent.mkdir(parents=True)
- (p/path).write_bytes(subprocess.check_output(['git','show','6879a9c7f4f27813b13fb2e44dfc71383387672d:'+path],cwd=ROOT))
+ (p/path).write_bytes(subprocess.check_output(['git','show','91caf3b4b2581e70426847f07995a856d4333961:'+path],cwd=ROOT))
  subprocess.run(['patch','--silent','-p1','-d',td],input=chunk,text=True,check=True)
  import json
  baseline=json.loads((ROOT/'docs/bursztynowa-tarcza/dowody/etap4/baseline.json').read_text())

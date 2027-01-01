@@ -159,3 +159,10 @@ jadro/siec/tls_test_ca.generated.h
 
 /BursztynOS-BRB-migracja-Ubuntu.zip
 .granica-obrazu/
+
+# docs/ to dokumentacja; logi i wyniki testow zostaja lokalnie
+/docs/**/*.log
+/docs/**/*.txt
+/docs/**/*.json
+/docs/**/*.regs
+/docs/**/*.out

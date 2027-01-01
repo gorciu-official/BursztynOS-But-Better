@@ -29,7 +29,7 @@ URUCHAMIACZ = KORZEN / 'narzedzia/brb/uruchom_obciazenie.py'
 SKAN = KORZEN / 'narzedzia/skan_instrukcji_uprzywilejowanych.py'
 LATKA = KORZEN / 'narzedzia/fixtures/diag6s5a_f/zastosuj_latke_f.py'
 TEST = KORZEN / 'testy/test_6s5a_fail_prep_host.cpp'
-BAZA = '48f0f8d114ad8d83c3ef358d864937f36e7d2111'
+BAZA = 'e03037ec4b149407595ab72b2c0d502b79a3d5b9'
 KOMPILATOR = 'g++-13'
 SCEN = {'FH1': (1, 'test-6s5a-boot-safe-host', 'testy/test_6s5a_boot_safe_host.cpp'),
         'FH4': (4, 'test-r1a-pamiec-host', 'testy/test_r1a_pamiec_host.cpp'),

@@ -29,7 +29,7 @@ import awaryjne_6s5a as AW  # noqa: E402
 import sesja_awaryjna_6s5a as SA  # noqa: E402
 
 NAKLADKA = KORZEN / 'narzedzia/fixtures/diag6s5a_f'
-BAZA = '48f0f8d114ad8d83c3ef358d864937f36e7d2111'
+BAZA = 'e03037ec4b149407595ab72b2c0d502b79a3d5b9'
 H = lambda c: c * 64   # noqa: E731
 
 

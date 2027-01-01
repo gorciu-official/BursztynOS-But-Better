@@ -156,8 +156,8 @@ for n in ('elf', 'stripped', 'iso', 'efi', 'instr'):
 UKL = {'wersja_ukladu': 'kvm3-1', 'diagnostyczny': True, 'elf_sha256': P.sha256_pliku(ART / 'elf'), 'braki': [],
        'diag': {'format': 4}}
 (ART / 'uklad.json').write_text(json.dumps(UKL))
-C1 = '63c3f30549e1c7fc147a288201c1f537ae2bdfaa'
-C2 = '2de2fa0a60979fde6ba0bfe7a5b2cb46a0c569ea'
+C1 = '5e92c6cd263d5bd0efeec7d17a000d06139b2053'
+C2 = 'b1039c8aeac5d8719c8e339d30251201e79effe5'
 PK = 'K0,K1,K6'
 PS = 'PELNY,PELNY,TYLKO_STAN'
 
