@@ -18,7 +18,7 @@ for name,(old,new) in mutations.items():
  assert old in source
  with tempfile.TemporaryDirectory(prefix='pzb-mutacja-') as d:
   path=Path(d);(path/'pzb_domeny.h').write_text(source.replace(old,new))
-  subprocess.run(['g++-13','-std=c++17','-O1','-I'+d,'-I'+str(ROOT/'jadro/bws'),str(ROOT/'testy/test_pzb_domeny_host.cpp'),'-o',str(path/'test')],check=True)
+  subprocess.run(['g++','-std=c++17','-O1','-I'+d,'-I'+str(ROOT/'jadro/bws'),str(ROOT/'testy/test_pzb_domeny_host.cpp'),'-o',str(path/'test')],check=True)
   r=subprocess.run([str(path/'test')],capture_output=True)
   assert r.returncode!=0 and b'Assertion' in r.stderr,'Mutacja przeżyła: '+name
   print('PASS: wykryto mutację — '+name)
@@ -30,7 +30,7 @@ def mutation_cpp(name,source_path,old,new,target,test_source):
   import shlex
   d=Path(d);mutated=d/'mutant.cpp';mutated.write_text(text.replace(old,new))
   recipe=subprocess.check_output(['make','-n',target],cwd=ROOT,text=True).splitlines()
-  command=next(shlex.split(line) for line in recipe if line.startswith('g++-13 ') and test_source in line)
+  command=next(shlex.split(line) for line in recipe if line.startswith('g++ ') and test_source in line)
   if 'test_pzb_socket_host.cpp' in test_source:
    test=d/'test.cpp';test.write_text((ROOT/test_source).read_text().replace('../jadro/bws/bws_nowoczesne.cpp',str(mutated)))
    command=[str(test) if x==test_source else x for x in command]

@@ -104,7 +104,7 @@ def main():
     inkl = ['-I.', '-I' + str(OUT), '-Itesty', *('-Ijadro/' + d for d in ('arch', 'mm', 'fs', 'bws', 'gui', 'siec', 'aktualizacja', 'diag', 'rdzen')),
             '-Isterowniki/grafika', '-Isterowniki/magazyn', '-Isterowniki/czas', '-Isterowniki/usb', '-Isterowniki/virtio', '-Isterowniki/pci',
             '-Ibiblioteki/mbedtls/include', '-DMBEDTLS_CONFIG_FILE="sha-config.h"']
-    flagi = [os.environ.get('HOST_CXX', 'g++-13'), '-std=gnu++17', '-O1', '-g', '-fno-omit-frame-pointer', '-ffunction-sections', '-fdata-sections',
+    flagi = [os.environ.get('HOST_CXX', 'g++'), '-std=gnu++17', '-O1', '-g', '-fno-omit-frame-pointer', '-ffunction-sections', '-fdata-sections',
              *inkl, '-DBURSZTYN_PSF_HOST_TEST', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined']
     zrodla = ['testy/test_instalator_przebieg.cpp', 'jadro/gui/instalator.cpp', 'jadro/gui/tapety.cpp', 'sterowniki/magazyn/blokowy.cpp',
               'jadro/fs/storage_format.cpp', 'jadro/fs/psf.cpp', 'narzedzia/tapety-btp/tapetybtp.cpp']
@@ -113,7 +113,7 @@ def main():
         subprocess.run([*flagi, '-Wall', '-Wextra', '-c', z, '-o', o], cwd=ROOT, check=True)
     for z in ('sha256', 'platform_util'):
         ob.append(OUT / f'mbedtls_{z}.o')
-        subprocess.run([os.environ.get('HOST_CC', 'gcc-13'), '-std=c99', '-O2', '-Ibiblioteki/mbedtls/include', '-I' + str(OUT),
+        subprocess.run([os.environ.get('HOST_CC', 'gcc'), '-std=c99', '-O2', '-Ibiblioteki/mbedtls/include', '-I' + str(OUT),
                         '-DMBEDTLS_CONFIG_FILE="sha-config.h"', '-c', f'biblioteki/mbedtls/library/{z}.c', '-o', ob[-1]], cwd=ROOT, check=True)
     prog = OUT / 'test'
     subprocess.run([*flagi, *ob, '-Wl,--gc-sections', '-o', prog], cwd=ROOT, check=True)

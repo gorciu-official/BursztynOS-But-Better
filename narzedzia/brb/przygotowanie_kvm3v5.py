@@ -66,7 +66,7 @@ def bazy_dla(rozm):
 
 
 def symbole_elf(elf):
-    r = uruchom(['x86_64-linux-gnu-nm', str(elf)])
+    r = uruchom(['nm', str(elf)])
     if r.returncode != 0:
         raise Porazka(f'nm {elf}: kod {r.returncode}')
     s = {}

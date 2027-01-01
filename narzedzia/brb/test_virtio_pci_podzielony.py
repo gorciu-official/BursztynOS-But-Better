@@ -3,7 +3,7 @@
 krok_r.sh / buduj.sh / wykonaj_osobno.sh z nieskomitowanych katalogow dowodow VIRTIO-R i GPU-SAFE).
 
 Flagi NIE sa wpisane recznie: sa wyprowadzane z receptury Makefile (`make -n -s test-virtio-pci`), z zamiana kompilatora
-na g++-13 (dyrektywa). Sanityzery ASan + UBSan pozostaja dokladnie jak w Makefile (brak = blad). Zachowanie sterownikow
+na g++ (dyrektywa). Sanityzery ASan + UBSan pozostaja dokladnie jak w Makefile (brak = blad). Zachowanie sterownikow
 nie jest zmieniane - procedura tylko kompiluje i uruchamia istniejacy test hosta.
 
 Podkomendy:
@@ -31,7 +31,7 @@ KORZEN = pathlib.Path(__file__).resolve().parents[2]
 URUCHAMIACZ = KORZEN / 'narzedzia/brb/uruchom_obciazenie.py'
 SKAN = KORZEN / 'narzedzia/skan_instrukcji_uprzywilejowanych.py'
 TEST = KORZEN / 'testy/test_virtio_pci.cpp'
-KOMPILATOR = 'g++-13'
+KOMPILATOR = 'g++'
 WYMAGANE_FLAGI = ('-fsanitize=address,undefined', '-DBURSZTYN_VIRTIO_HOST_TEST', '-DBURSZTYN_PMM_HOST_TEST',
                   '-DBURSZTYN_DMA_HOST_TEST')
 

@@ -1138,8 +1138,8 @@ log "[6/8] Walidacja wygenerowanych plikow..."
 [[ -s "$STAGE_DIR/mbedtls_port.cpp" ]] ||
     die "Nie wygenerowano portu."
 
-if command -v x86_64-linux-gnu-g++ >/dev/null 2>&1; then
-    x86_64-linux-gnu-g++ \
+if command -v g++ >/dev/null 2>&1; then
+    g++ \
         -std=gnu++17 \
         -O2 \
         -ffreestanding \
@@ -1168,7 +1168,7 @@ if command -v x86_64-linux-gnu-g++ >/dev/null 2>&1; then
 
     log "mbedtls_port.cpp: kompilacja OK"
 else
-    warn "Brak x86_64-linux-gnu-g++; pomijam lokalny test kompilacji."
+    warn "Brak g++; pomijam lokalny test kompilacji."
 fi
 
 # ---------------------------------------------------------------------------

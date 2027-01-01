@@ -5,12 +5,12 @@ Kazdy mutant oslabia JEDNA wlasnosc w kodzie PRODUKCYJNYM zmienionym w BOOT-SAFE
 bufory_grafiki.cpp, dma.cpp, stos_jadra.cpp, vmm.cpp, pmm.cpp, sprzatanie_procesu.h, sterowniki). Silnik (lustro,
 klasyfikacja, linia bazowa) z mutanty_boot_safe.py; repozytorium nietkniete.
 Wyrocznie:
-  R  testy/test_6s5a_boot_safe_r_host.cpp (g++-13, ASan/UBSan)     - wlasnosc_ramek.h, bufory_grafiki.cpp, dma.cpp
-  C  testy/test_6s4_cykl_shm_host.cpp (g++-13, ASan/UBSan)         - SHM (F1/F2 + R-A1), zniszczenie, scheduler
-  P  testy/test_r1a_pamiec_host.cpp + pmm.cpp (g++-13, ASan/UBSan) - produkcyjny PMM, R-B1
+  R  testy/test_6s5a_boot_safe_r_host.cpp (g++, ASan/UBSan)     - wlasnosc_ramek.h, bufory_grafiki.cpp, dma.cpp
+  C  testy/test_6s4_cykl_shm_host.cpp (g++, ASan/UBSan)         - SHM (F1/F2 + R-A1), zniszczenie, scheduler
+  P  testy/test_r1a_pamiec_host.cpp + pmm.cpp (g++, ASan/UBSan) - produkcyjny PMM, R-B1
   T  testy/test_6s5a_boot_safe_r_struktura.py                      - integracja vmm.cpp / sterowniki / stos
   S  testy/test_6s5a_boot_safe_struktura.py                        - integracja BOOT-SAFE (S6b)
-  K  skladnia jadra (x86_64-linux-gnu-g++-13 -fsyntax-only)        - tylko klasyfikacja NIEWAZNY
+  K  skladnia jadra (g++ -fsyntax-only)        - tylko klasyfikacja NIEWAZNY
 Klasyfikacja jak w mutanty_boot_safe.py: blad kompilacji, TIMEOUT i blad infrastruktury NIE sa wykryciem.
 Uzycie: mutanty_boot_safe_r.py KATALOG_WYJSCIA [--tylko ID,...]
 """
@@ -149,14 +149,14 @@ MUTANTY = [
 def wyrocznia(w, L, rob):
     if w == 'R':
         b = rob / 't-r'
-        kod, o = MB.uruchom(['g++-13', *MB.BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_r_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *MB.BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_r_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
     elif w == 'C':
         b = rob / 't-c'
         fl = [f for f in MB.BF if f not in ('-Wpedantic', '-Werror')]
-        kod, o = MB.uruchom(['g++-13', *fl, '-I.', 'testy/test_6s4_cykl_shm_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *fl, '-I.', 'testy/test_6s4_cykl_shm_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
@@ -165,7 +165,7 @@ def wyrocznia(w, L, rob):
     elif w == 'K':
         fl = (MB.KORZEN / '.brb-build/6s5a-shm/kernel_cxxflags.txt').read_text().split()
         for f in K_PLIKI:
-            kod, o = MB.uruchom(['x86_64-linux-gnu-g++-13', *fl, '-Os', '-fsyntax-only', f], L)
+            kod, o = MB.uruchom(['g++', *fl, '-Os', '-fsyntax-only', f], L)
             if kod != 0:
                 return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         return 'PASS', ''

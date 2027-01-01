@@ -30,19 +30,19 @@ def main():
     brak = [o for o in obiekty if not (R / o).is_file()]
     if brak:
         raise SystemExit(f'burv1_6r: brak obiektow {brak[:5]}')
-    run_cmd(['x86_64-linux-gnu-g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
+    run_cmd(['g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
              '-Wl,-z,max-page-size=0x1000', '-Wl,--build-id=none', '-o', str(OUT / 'bazowe.elf'), *obiekty, '-lgcc'])
     run_cmd(['objcopy', '--strip-all', str(OUT / 'bazowe.elf'), str(OUT / 'bazowe.stripped')])
     if sha(OUT / 'bazowe.stripped') != AKCEPTOWANE:
         raise SystemExit('burv1_6r: obiekty NIE odtwarzaja zaakceptowanego jadra 75668e08 - przerwano')
     # 2. Bloby v1 (format bez zmian: naglowek z bur_v1_launcher_prefix.inc, linker menedzera okien).
-    flagi = ['x86_64-linux-gnu-g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs',
+    flagi = ['g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs',
              '-Ijadro/arch', '-std=c++17', '-O2', '-g', '-ffreestanding', '-mno-red-zone', '-fno-exceptions', '-fno-rtti',
              '-fno-asynchronous-unwind-tables', '-fno-unwind-tables', '-fstack-protector-strong',
              '-mstack-protector-guard=global', '-mcmodel=large', '-fno-pie', '-mgeneral-regs-only']
     for rola, nazwa in ((1, 'menedzer_okien'), (2, 'test')):
         run_cmd([*flagi, f'-DBV1_ROLA={rola}', '-c', 'narzedzia/fixtures/bur_v1_natywny_6r.cpp', '-o', str(OUT / f'{nazwa}.o')])
-        run_cmd(['x86_64-linux-gnu-ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld',
+        run_cmd(['ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld',
                  '-nostdlib', '-no-pie', '--undefined=__stack_chk_guard', '--undefined=__stack_chk_fail',
                  str(OUT / f'{nazwa}.o'), 'bursztyn_gui.o', '-o', str(OUT / f'{nazwa}.elf')])
         run_cmd(['objcopy', '-O', 'binary', str(OUT / f'{nazwa}.elf'), str(OUT / f'{nazwa}.bin')])
@@ -52,7 +52,7 @@ def main():
         run_cmd(['python3', str(R / 'narzedzia/kompresuj_blob.py'), str(OUT / f'{nazwa}.bin'), str(OUT / f'{nazwa}.bin.bz')])
         run_cmd(['ld', '-r', '-b', 'binary', f'{nazwa}.bin.bz', '-o', f'{nazwa}_blob.o'], cwd=OUT)
     zam = {'menedzer_okien_blob.o': str(OUT / 'menedzer_okien_blob.o'), 'test_blob.o': str(OUT / 'test_blob.o')}
-    run_cmd(['x86_64-linux-gnu-g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
+    run_cmd(['g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
              '-Wl,-z,max-page-size=0x1000', '-Wl,--build-id=none', '-o', str(OUT / 'jadro-burv1.elf'),
              *[zam.get(o, o) for o in obiekty], '-lgcc'])
     run_cmd(['objcopy', '--strip-all', str(OUT / 'jadro-burv1.elf'), str(OUT / 'jadro-burv1.stripped')])

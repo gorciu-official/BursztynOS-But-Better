@@ -116,7 +116,7 @@ def kategorie(nazwa):
 
 
 def sekcje(elf):
-    out = subprocess.run(['x86_64-linux-gnu-readelf', '-SW', elf], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['readelf', '-SW', elf], capture_output=True, text=True, check=True).stdout
     w = []
     for l in out.splitlines():
         m = re.match(r'\s*\[\s*\d+\]\s+(\S+)\s+(\S+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+\S+\s+(\S*)', l)
@@ -129,7 +129,7 @@ def main():
     elf, przeglad, wyj = sys.argv[1:4]
     if pathlib.Path(wyj).exists():
         raise SystemExit(f'odmowa: {wyj} istnieje')
-    nm = I.parsuj_nm(subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout)
+    nm = I.parsuj_nm(subprocess.run(['nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout)
     funkcje = [(a, r, n) for a, r, t, n in nm if t in 'tTwW' and r]
     cele = {}
     for a, r, n in funkcje:
@@ -160,7 +160,7 @@ def main():
                     pobrania[v].append({'funkcja': biezaca, 'adres': ad, 'instr': f'{mn} {ops}'[:120], 'ucieczka': u})
                 else:
                     pobrania[v].append({'funkcja': biezaca, 'adres': ad, 'instr': f'{mn} {ops}'[:120]})
-    p = subprocess.Popen(['x86_64-linux-gnu-objdump', '-d', '-C', '--no-show-raw-insn', '-j', '.text', elf],
+    p = subprocess.Popen(['objdump', '-d', '-C', '--no-show-raw-insn', '-j', '.text', elf],
                          stdout=subprocess.PIPE, text=True, bufsize=1 << 20)
     for l in p.stdout:
         l = l.rstrip('\n')

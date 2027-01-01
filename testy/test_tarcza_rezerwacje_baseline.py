@@ -23,6 +23,6 @@ with tempfile.TemporaryDirectory(prefix='tarcza-baseline-model-') as td:
  assert hashlib.sha256((p/path).read_bytes()).hexdigest()==baseline['sha256'][path]
  (p/'repro.cpp').write_text(code)
  for name,includes in [('baseline',[p/'jadro/bws',ROOT/'jadro/bws']),('etap4',[ROOT/'jadro/bws'])]:
-  subprocess.run(['g++-13','-std=c++17','-O1',*[a for i in includes for a in ['-I',str(i)]],str(p/'repro.cpp'),'-o',str(p/'test')],check=True)
+  subprocess.run(['g++','-std=c++17','-O1',*[a for i in includes for a in ['-I',str(i)]],str(p/'repro.cpp'),'-o',str(p/'test')],check=True)
   result=subprocess.check_output([str(p/'test')],text=True);assert result==('Generacje: 15; wolne domeny: 0\n' if name=='baseline' else 'Generacje: 1000; wolne domeny: 15\n')
   print(name+': '+result.strip())

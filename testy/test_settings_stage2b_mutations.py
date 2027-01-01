@@ -47,7 +47,7 @@ def main():
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(original.replace(old, new, 1))
             binary = tree / 'test'
-            cmd = ['g++-13', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
+            cmd = ['g++', '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
                    '-fno-pie', '-no-pie', '-I'+str(tree), '-I'+str(ROOT),
                    '-I'+str(ROOT/'jadro/bws'),'-I'+str(ROOT/'jadro/rdzen'),'-I'+str(ROOT/'jadro/arch'),'-I'+str(ROOT/'jadro/gui'),
                    str(ROOT/'testy/test_settings_stage2b_core.cpp'), '-o', str(binary)]

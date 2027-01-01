@@ -141,7 +141,7 @@ def sprawdz(katalog_inc, wyjscie, nazwa):
     exe = os.path.join(wyjscie, 't-' + nazwa)
     log_k = os.path.join(wyjscie, nazwa + '.kompilacja.log')
     log_u = os.path.join(wyjscie, nazwa + '.uruchomienie.log')
-    rc = uruchom(['g++-13'] + FLAGI + ['-I' + katalog_inc, '-Ijadro/mm', '-I.', TEST, '-o', exe], log_k)
+    rc = uruchom(['g++'] + FLAGI + ['-I' + katalog_inc, '-Ijadro/mm', '-I.', TEST, '-o', exe], log_k)
     if rc != 0:
         return 'NIEKOMPILUJE', rc, 0
     env = dict(os.environ, ASAN_OPTIONS='detect_leaks=1', UBSAN_OPTIONS='halt_on_error=1')

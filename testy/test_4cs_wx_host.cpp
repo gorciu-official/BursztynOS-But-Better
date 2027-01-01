@@ -234,7 +234,7 @@ static void test_analiza_efektywna() {
 static void test_elf(const char* sciezka) {
     if (!sciezka) { std::printf("[4C-S] F: ELF jadra - NIE URUCHOMIONO (brak sciezki)\n"); return; }
     std::printf("[4C-S] F: segmenty PT_LOAD ELF jadra vs polityka (%s)\n", sciezka);
-    std::string pol = std::string("x86_64-linux-gnu-readelf -lW ") + sciezka + " | grep LOAD";
+    std::string pol = std::string("readelf -lW ") + sciezka + " | grep LOAD";
     FILE* f = popen(pol.c_str(), "r");
     SPRAWDZ(f != nullptr);
     if (!f) return;

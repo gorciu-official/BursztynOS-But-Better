@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for GCC 13 default toolchain checks and separated dev/prod ISO audit flow."""
+"""Tests for default toolchain checks and separated dev/prod ISO audit flow."""
 import hashlib
 import json
 import os
@@ -17,7 +17,7 @@ REAL_AUDIT = ROOT / 'narzedzia' / 'verifyreleasemetadata.py'
 
 
 class ToolchainTests(unittest.TestCase):
-    def test_makefile_defaults_to_gcc13_even_with_env_cc(self):
+    def test_makefile_defaults_to_gcc_even_with_env_cc(self):
         env = dict(os.environ)
         env['CC'] = 'gcc'
         env['CXX'] = 'g++'
@@ -31,18 +31,17 @@ class ToolchainTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn('CC=x86_64-linux-gnu-gcc-13', proc.stdout)
-        self.assertIn('CXX=x86_64-linux-gnu-g++-13', proc.stdout)
-        self.assertIn('HOST_CC=gcc-13', proc.stdout)
-        self.assertIn('HOST_CXX=g++-13', proc.stdout)
-        self.assertIn('13.4.0', proc.stdout)
+        self.assertIn('CC=gcc', proc.stdout)
+        self.assertIn('CXX=g++', proc.stdout)
+        self.assertIn('HOST_CC=gcc', proc.stdout)
+        self.assertIn('HOST_CXX=g++', proc.stdout)
 
-    def test_explicit_gcc13_override_succeeds(self):
-        gcc13 = shutil.which('x86_64-linux-gnu-gcc-13')
-        gxx13 = shutil.which('x86_64-linux-gnu-g++-13')
-        self.assertTrue(gcc13 and gxx13)
+    def test_explicit_gcc_override_succeeds(self):
+        gcc_bin = shutil.which('gcc')
+        gxx_bin = shutil.which('g++')
+        self.assertTrue(gcc_bin and gxx_bin)
         proc = subprocess.run(
-            ['make', '-s', 'check-toolchain', f'CC={gcc13}', f'CXX={gxx13}'],
+            ['make', '-s', 'check-toolchain', f'CC={gcc_bin}', f'CXX={gxx_bin}'],
             cwd=ROOT,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -50,28 +49,7 @@ class ToolchainTests(unittest.TestCase):
             check=False,
         )
         self.assertEqual(proc.returncode, 0, proc.stderr)
-        self.assertIn(f'CC={gcc13}', proc.stdout)
-
-    def test_unsupported_gcc15_is_rejected_without_fallback(self):
-        if not shutil.which('x86_64-linux-gnu-gcc-15'):
-            self.skipTest('x86_64-linux-gnu-gcc-15 not installed')
-        proc = subprocess.run(
-            [
-                'make',
-                '-s',
-                'check-toolchain',
-                'CC=x86_64-linux-gnu-gcc-15',
-                'CXX=x86_64-linux-gnu-g++-15',
-            ],
-            cwd=ROOT,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            check=False,
-        )
-        self.assertNotEqual(proc.returncode, 0)
-        self.assertIn('Niewspierana wersja kompilatora', proc.stderr)
-        self.assertIn('15.', proc.stderr)
+        self.assertIn(f'CC={gcc_bin}', proc.stdout)
 
     def test_missing_compiler_is_rejected_without_fallback(self):
         proc = subprocess.run(
@@ -81,9 +59,7 @@ class ToolchainTests(unittest.TestCase):
                 '--cc',
                 'nonexistent-compiler-99',
                 '--cxx',
-                'x86_64-linux-gnu-g++-13',
-                '--expected-major',
-                '13',
+                'g++',
             ],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -93,10 +69,7 @@ class ToolchainTests(unittest.TestCase):
         self.assertNotEqual(proc.returncode, 0)
         self.assertIn('Nie znaleziono kompilatora', proc.stderr)
 
-    def test_detects_stale_gcc15_object_and_updates_stamp(self):
-        gcc15 = shutil.which('x86_64-linux-gnu-gcc-15')
-        if not gcc15:
-            self.skipTest('x86_64-linux-gnu-gcc-15 not installed')
+    def test_detects_stale_object_from_other_gcc_and_updates_stamp(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
             stamp = root / '.build-config' / 'toolchain'
@@ -105,9 +78,8 @@ class ToolchainTests(unittest.TestCase):
                 [
                     sys.executable,
                     str(CHECK_TOOLCHAIN),
-                    '--cc', 'x86_64-linux-gnu-gcc-13',
-                    '--cxx', 'x86_64-linux-gnu-g++-13',
-                    '--expected-major', '13',
+                    '--cc', 'gcc',
+                    '--cxx', 'g++',
                     '--stamp', str(stamp),
                     '--check-objects',
                     '--root', str(root),
@@ -120,21 +92,20 @@ class ToolchainTests(unittest.TestCase):
             self.assertTrue(stamp.is_file())
             old_mtime = stamp.stat().st_mtime_ns
 
-            # Compile a sample object with GCC 15.
+            # Compile a sample object that claims to come from another GCC major.
             obj = root / 'stale_sample.o'
             subprocess.run(
-                [gcc15, '-x', 'c', '-c', '-o', str(obj), '-'],
-                input=b'int f(void) { return 42; }\n',
+                ['gcc', '-fno-ident', '-x', 'c', '-c', '-o', str(obj), '-'],
+                input=b'__asm__(".ident \\"GCC: (fake) 1.0.0\\"");\nint f(void) { return 42; }\n',
                 check=True,
             )
-            # Re-run check_toolchain: must detect GCC 15 object and bump stamp.
+            # Re-run check_toolchain: must detect the foreign object and bump stamp.
             p2 = subprocess.run(
                 [
                     sys.executable,
                     str(CHECK_TOOLCHAIN),
-                    '--cc', 'x86_64-linux-gnu-gcc-13',
-                    '--cxx', 'x86_64-linux-gnu-g++-13',
-                    '--expected-major', '13',
+                    '--cc', 'gcc',
+                    '--cxx', 'g++',
                     '--stamp', str(stamp),
                     '--check-objects',
                     '--root', str(root),
@@ -144,7 +115,7 @@ class ToolchainTests(unittest.TestCase):
                 check=False,
             )
             self.assertEqual(p2.returncode, 0, p2.stderr)
-            self.assertIn('stale_sample.o(GCC 15)', p2.stderr)
+            self.assertIn('stale_sample.o(GCC 1)', p2.stderr)
             self.assertGreaterEqual(stamp.stat().st_mtime_ns, old_mtime)
 
 

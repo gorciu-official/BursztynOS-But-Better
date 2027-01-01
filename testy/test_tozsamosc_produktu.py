@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Actual C++ contract tests, GCC13 + vendored crypto, hermetic host-only keys."""
+"""Actual C++ contract tests, GCC + vendored crypto, hermetic host-only keys."""
 from pathlib import Path
 import subprocess,sys,importlib.util,json,hashlib,os,argparse
 ROOT=Path(__file__).resolve().parents[1]
@@ -60,9 +60,9 @@ incs=['-I.','-Ijadro/fs','-Ijadro/bws','-I'+str(OUT),'-Itesty/tozsamosc_produktu
 flags=['-O1','-g','-fno-pie','-fno-omit-frame-pointer','-fsanitize=address,undefined','-ffunction-sections','-fdata-sections']
 objs=[]
 for name in ['rsa','rsa_internal','bignum','sha256','md','oid','platform_util','constant_time']:
- obj=OUT/(name+'.o');run(['gcc-13','-std=c99',*flags,*incs,'-include','limits.h','-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj]);objs.append(obj)
+ obj=OUT/(name+'.o');run(['gcc','-std=c99',*flags,*incs,'-include','limits.h','-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj]);objs.append(obj)
 wrap=['mbedtls_sha256_starts_ret','mbedtls_sha256_update_ret','mbedtls_sha256_finish_ret','mbedtls_rsa_import_raw','mbedtls_rsa_complete','mbedtls_rsa_check_pubkey','mbedtls_rsa_rsassa_pkcs1_v15_verify']
-cpp=['g++-13','-std=c++17',*flags,*incs,'-no-pie']
+cpp=['g++','-std=c++17',*flags,*incs,'-no-pie']
 link=[*objs,*['-Wl,--wrap='+x for x in wrap],'-Wl,--gc-sections']
 cmd=[*cpp,'testy/tozsamosc_produktu/host.cpp','testy/tozsamosc_produktu/hooks.cpp','jadro/fs/tozsamosc_produktu.cpp',*link,'-o',OUT/'host']
 run(cmd)
@@ -74,9 +74,9 @@ if not args.build_only:
  o2_flags=['-O2','-g','-fno-pie','-ffunction-sections','-fdata-sections']
  o2_objs=[]
  for name in ['rsa','rsa_internal','bignum','sha256','md','oid','platform_util','constant_time']:
-  obj=OUT/(name+'-o2.o');run(['gcc-13','-std=c99',*o2_flags,*incs,'-include','limits.h','-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj]);o2_objs.append(obj)
+  obj=OUT/(name+'-o2.o');run(['gcc','-std=c99',*o2_flags,*incs,'-include','limits.h','-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj]);o2_objs.append(obj)
  o2_link=[*o2_objs,*['-Wl,--wrap='+x for x in wrap],'-Wl,--gc-sections']
- run(['g++-13','-std=c++17',*o2_flags,*incs,'-no-pie','-DBENCH_ENV_LABEL="host GCC13 -O2 (non-sanitized), not guest or hardware"','-DBENCH_OUT_NAME="benchmark-o2.json"','testy/tozsamosc_produktu/host.cpp','testy/tozsamosc_produktu/hooks.cpp','jadro/fs/tozsamosc_produktu.cpp',*o2_link,'-o',OUT/'host-o2'])
+ run(['g++','-std=c++17',*o2_flags,*incs,'-no-pie','-DBENCH_ENV_LABEL="host GCC -O2 (non-sanitized), not guest or hardware"','-DBENCH_OUT_NAME="benchmark-o2.json"','testy/tozsamosc_produktu/host.cpp','testy/tozsamosc_produktu/hooks.cpp','jadro/fs/tozsamosc_produktu.cpp',*o2_link,'-o',OUT/'host-o2'])
  run([OUT/'host-o2',OUT])
  (EVID/'benchmark-o2.json').write_bytes((OUT/'benchmark-o2.json').read_bytes())
  sys.path.insert(0,str(ROOT/'testy/tozsamosc_produktu'))

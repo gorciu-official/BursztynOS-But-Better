@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Faza 6-S.5a-BOOT-SAFE (H2): jeden kontrakt granicy obrazu - generator skryptu linkera, asercje PRODUKCYJNEGO
-jadro/arch/linker.ld na prawdziwym GNU ld (x86_64-linux-gnu-gcc-13) i integracja bramki po linkowaniu w Makefile.
+jadro/arch/linker.ld na prawdziwym GNU ld (gcc) i integracja bramki po linkowaniu w Makefile.
 
 Obiekt testowy: minimalny asembler spelniajacy wymagania linker.ld (naglowek .multiboot, _start w .text, tablice
 boot.S wyrownane, stack_top) z .bss o regulowanym rozmiarze - __kernel_end ustawiany dokladnie na granicy / ponad nia.
@@ -20,7 +20,7 @@ sys.path.insert(0, str(REPO / 'narzedzia'))
 import granica_obrazu_kvm3v4 as GR  # noqa: E402
 import granica_obrazu_ld as GL  # noqa: E402
 
-CC = os.environ.get('CC_JADRA', 'x86_64-linux-gnu-gcc-13')
+CC = os.environ.get('CC_JADRA', 'gcc')
 LDFLAGS = ['-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack', '-Wl,-z,max-page-size=0x1000',
            '-Wl,--build-id=none']
 PAMIEC_H = REPO / 'jadro' / 'mm' / 'pamiec.h'

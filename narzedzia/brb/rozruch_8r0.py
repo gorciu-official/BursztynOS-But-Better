@@ -184,7 +184,7 @@ def stan_cpu(qmp):
 
 
 def audyt_globalny(qmp, com1, kat):
-    out = run('x86_64-linux-gnu-readelf', '-lW', JADRO_ELF)
+    out = run('readelf', '-lW', JADRO_ELF)
     seg = []
     for nr, l in enumerate(x for x in out.splitlines() if x.strip().startswith('LOAD')):
         p = l.split()

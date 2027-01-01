@@ -2,7 +2,7 @@
 // Kompiluje TEN SAM kod co jadro diag v5 (narzedzia/fixtures/diag6s5a_r5/diag6s5ar5_magazyn.h) ze srodowiskiem-atrapa.
 // Test hosta sprawdza DECYZJE o zatrzymaniu (diag6s5ar5_wymaga_zatrzymania) - NIE dowodzi natywnego zachowania
 // cli; hlt (funkcja zatrzymania jadra nie jest tu linkowana ani wykonywana).
-// Uzycie: g++-13 -std=c++17 -DBURSZTYN_DIAG_6S5A_R4=1 -I<katalog naglowkow r5> test_magazyn_kvm3v5_host.cpp
+// Uzycie: g++ -std=c++17 -DBURSZTYN_DIAG_6S5A_R4=1 -I<katalog naglowkow r5> test_magazyn_kvm3v5_host.cpp
 #include "diag6s5ar5_epoki.h"
 #include "diag6s5ar5_magazyn.h"
 

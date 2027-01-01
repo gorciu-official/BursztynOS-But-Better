@@ -60,7 +60,7 @@ def main():
     (OUT / 'instalator_jadro.inc').write_text(fragmenty(kernel), encoding='utf-8')
     inkl = ['-I.', '-I' + str(OUT), *('-Ijadro/' + d for d in ('arch', 'mm', 'fs', 'bws', 'gui', 'siec', 'aktualizacja', 'diag', 'rdzen')),
             '-Isterowniki/magazyn', '-Isterowniki/czas']
-    flagi = [os.environ.get('HOST_CXX', 'g++-13'), '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-fno-omit-frame-pointer', *inkl,
+    flagi = [os.environ.get('HOST_CXX', 'g++'), '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-fno-omit-frame-pointer', *inkl,
              '-DBURSZTYN_PSF_HOST_TEST', '-fsanitize=address,undefined', '-fno-sanitize-recover=undefined']
     prog = OUT / 'test'
     subprocess.run([*flagi, 'testy/test_instalator_pojemnosc.cpp', 'jadro/fs/storage_format.cpp', 'jadro/fs/psf.cpp', '-o', prog],

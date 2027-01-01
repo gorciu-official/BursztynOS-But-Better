@@ -41,8 +41,8 @@ def main():
     host, kat = o.host.resolve(), o.wyjscie.resolve()
     kat.mkdir(exist_ok=False)
     f = json.loads((host / 'flagi.json').read_text())
-    if f['kompilator'] != 'g++-13' or '-fsanitize=address,undefined' not in f['flagi']:
-        raise ValueError('Wymagany kontrakt kompilacji hosta GCC 13 / ASan / UBSan')
+    if f['kompilator'] != 'g++' or '-fsanitize=address,undefined' not in f['flagi']:
+        raise ValueError('Wymagany kontrakt kompilacji hosta GCC / ASan / UBSan')
     src = (KORZEN / STEROWNIK).read_text()
     if src.encode() != subprocess.check_output(['git', 'show', f'HEAD:{STEROWNIK}'], cwd=KORZEN):
         raise ValueError('Sterownik różni się od zatwierdzonego źródła')

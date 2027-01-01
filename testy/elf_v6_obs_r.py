@@ -149,12 +149,12 @@ def zbuduj(kat):
     kat.mkdir(parents=True, exist_ok=True)
     (kat / 'v6obsr.S').write_text(ASM)
     (kat / 'v6obsr.ld').write_text(LD)
-    subprocess.run(['x86_64-linux-gnu-as', '--64', '-o', str(kat / 'v6obsr.o'), str(kat / 'v6obsr.S')], check=True)
+    subprocess.run(['as', '--64', '-o', str(kat / 'v6obsr.o'), str(kat / 'v6obsr.S')], check=True)
     elf = kat / 'v6obsr.elf'
-    subprocess.run(['x86_64-linux-gnu-ld', '-static', '-nostdlib', '--build-id=none', '-z', 'noexecstack', '-e',
+    subprocess.run(['ld', '-static', '-nostdlib', '--build-id=none', '-z', 'noexecstack', '-e',
                     'diag6s5a_okno_audytu', '-T', str(kat / 'v6obsr.ld'), '-o', str(elf), str(kat / 'v6obsr.o')], check=True)
     sym = {}
-    for l in subprocess.run(['x86_64-linux-gnu-nm', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines():
+    for l in subprocess.run(['nm', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines():
         a, _, n = l.split()
         sym[n] = int(a, 16)
     import awaryjne_6s5a as AW

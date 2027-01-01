@@ -59,7 +59,7 @@ ETAPY = (('live', 'Start systemu Live z menu BPR, bez żadnego dysku'),
 
 def kompilacja(prog):
     """sprawdz_rozruch_brb.cpp z produkcyjnymi źródłami BPR."""
-    return [os.environ.get('HOST_CXX', 'g++-13'), '-std=c++17', '-O1', '-Wall', '-Wextra', '-DBRB_TEST_HOSTA', '-I.',
+    return [os.environ.get('HOST_CXX', 'g++'), '-std=c++17', '-O1', '-Wall', '-Wextra', '-DBRB_TEST_HOSTA', '-I.',
             'narzedzia/brb/sprawdz_rozruch_brb.cpp', *(f'rozruch/brb/wspolne/{m}.cpp' for m in
             ('konfiguracja', 'zainstalowany', 'iso9660', 'moduly_rozruchu', 'elf64', 'pamiec_podstawowa', 'log_szeregowy')),
             'rozruch/brb/uefi/plik_jadra.cpp', '-o', prog]
@@ -231,7 +231,7 @@ def pliki_z_dysku(p, ile):
         kat = Path(kat)
         prog = kat / 'odczyt'
         inkl = [f'-Ijadro/{d}' for d in ('fs', 'mm', 'arch', 'bws', 'gui', 'rdzen', 'diag', 'aktualizacja')]
-        subprocess.run([os.environ.get('HOST_CXX', 'g++-13'), '-std=gnu++17', '-O2', '-I.', *inkl, '-Isterowniki/magazyn', '-Isterowniki/czas',
+        subprocess.run([os.environ.get('HOST_CXX', 'g++'), '-std=gnu++17', '-O2', '-I.', *inkl, '-Isterowniki/magazyn', '-Isterowniki/czas',
                         '-DBURSZTYN_PSF_HOST_TEST', 'narzedzia/brb/odczyt_obrazu_bsp.cpp', 'jadro/fs/psf.cpp',
                         'jadro/fs/storage_format.cpp', '-o', prog], cwd=W.ROOT, check=True)
         (kat / 'pliki').mkdir()

@@ -474,7 +474,7 @@ def polecenie_kompilacji():
 def argumenty_testu():
     args = [JADRO]
     for s in SYMBOLE:
-        out = subprocess.run(["x86_64-linux-gnu-nm", JADRO_ELF], capture_output=True, text=True).stdout
+        out = subprocess.run(["nm", JADRO_ELF], capture_output=True, text=True).stdout
         v = next((l.split()[0] for l in out.splitlines() if l.split()[-1:] == [s]), None)
         if v is None:
             raise RuntimeError("brak symbolu " + s)

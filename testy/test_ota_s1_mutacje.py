@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OTA-S1 host test builder + targeted security mutation suite (GCC 13 ASan/UBSan/LSan)."""
+"""OTA-S1 host test builder + targeted security mutation suite (GCC ASan/UBSan/LSan)."""
 from pathlib import Path
 import argparse, json, os, resource, subprocess, tempfile
 
@@ -28,7 +28,7 @@ def build_mbedtls():
     for name in ['rsa', 'rsa_internal', 'bignum', 'sha256', 'md', 'oid', 'platform_util', 'constant_time']:
         obj = OUT / (name + '.o')
         subprocess.run(
-            ['gcc-13', '-std=c99', *FLAGS, *INCS, '-include', 'limits.h',
+            ['gcc', '-std=c99', *FLAGS, *INCS, '-include', 'limits.h',
              '-c', f'biblioteki/mbedtls/library/{name}.c', '-o', str(obj)],
             cwd=ROOT, check=True, env=ENV,
         )
@@ -37,14 +37,14 @@ def build_mbedtls():
     shim = OUT / 'mbedtls_alloc_shim.c'
     shim.write_text('#include <stdlib.h>\nvoid* identity_test_calloc(size_t n, size_t s){return calloc(n,s);}\nvoid identity_test_free(void* p){free(p);}\n')
     shim_o = OUT / 'mbedtls_alloc_shim.o'
-    subprocess.run(['gcc-13', '-std=c99', *FLAGS, '-c', str(shim), '-o', str(shim_o)], cwd=ROOT, check=True, env=ENV)
+    subprocess.run(['gcc', '-std=c99', *FLAGS, '-c', str(shim), '-o', str(shim_o)], cwd=ROOT, check=True, env=ENV)
     objs.append(str(shim_o))
     return objs
 
 
 def compile_host(objs, src_dir, out_bin):
     cmd = [
-        'g++-13', '-std=c++17', *FLAGS,
+        'g++', '-std=c++17', *FLAGS,
         '-I' + str(src_dir), *INCS, '-no-pie',
         'testy/test_ota_s1_host.cpp',
         str(src_dir / 'aktualizacja.cpp'),

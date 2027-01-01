@@ -13,14 +13,14 @@ OUT = ROOT / '.zakonczenie-test'
 
 def zbuduj():
     OUT.mkdir(parents=True, exist_ok=True)
-    flags = ['x86_64-linux-gnu-g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs',
+    flags = ['g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs',
              '-Ijadro/arch', '-std=c++17', '-O2', '-g', '-ffreestanding', '-mno-red-zone', '-fno-exceptions', '-fno-rtti',
              '-fno-asynchronous-unwind-tables', '-fno-unwind-tables', '-fstack-protector-strong',
              '-mstack-protector-guard=global', '-mcmodel=large', '-fno-pie']
     roles = {1: 'menedzer_okien', 2: 'test', 3: 'snake', 4: 'okno_informacyjne'}
     for rola, nazwa in roles.items():
         run_cmd([*flags, f'-DZK_ROLA={rola}', f'-DZK_PAUZA={os.environ.get("ZK_PAUZA", "1")}', f'-DZK_TYLKO_FLOOD={os.environ.get("ZK_TYLKO_FLOOD", "0")}', '-c', 'narzedzia/fixtures/zakonczenie_programy.cpp', '-o', str(OUT / f'{nazwa}.o')])
-        run_cmd(['x86_64-linux-gnu-ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld', '-nostdlib',
+        run_cmd(['ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld', '-nostdlib',
                  '-no-pie', '--undefined=__stack_chk_guard', '--undefined=__stack_chk_fail', str(OUT / f'{nazwa}.o'),
                  'bursztyn_gui.o', '-o', str(OUT / f'{nazwa}.elf')])
         run_cmd(['objcopy', '-O', 'binary', str(OUT / f'{nazwa}.elf'), str(OUT / f'{nazwa}.bin')])
@@ -28,7 +28,7 @@ def zbuduj():
         run_cmd(['ld', '-r', '-b', 'binary', f'{nazwa}.bin.bz', '-o', f'{nazwa}_blob.o'], cwd=OUT)
     # scheduler.o z diagnostyka cyklu zycia (log wolnych ramek przy zwolnieniu slotu)
     dry = subprocess.run(['make', '-n', '-W', 'jadro/bws/scheduler.cpp', 'scheduler.o'], cwd=str(ROOT), stdout=subprocess.PIPE, text=True).stdout
-    cmd = next(l for l in dry.splitlines() if l.startswith('x86_64-linux-gnu-g++') and 'scheduler.cpp' in l)
+    cmd = next(l for l in dry.splitlines() if l.startswith('g++') and 'scheduler.cpp' in l)
     parts = shlex.split(cmd)
     parts[parts.index('-o') + 1] = str(OUT / 'scheduler_diag.o')
     parts.append('-DBURSZTYN_DIAG_PROC_LIFECYCLE=1')
@@ -51,7 +51,7 @@ def zbuduj():
     shadow_objs = {}
     for zrodlo, obiekt in (('loader', 'loader.o'), ('podpis_paczki', 'podpis_paczki.o')):
         dry = subprocess.run(['make', '-n', '-W', f'jadro/fs/{zrodlo}.cpp', obiekt], cwd=str(ROOT), stdout=subprocess.PIPE, text=True).stdout
-        cmd = next(l for l in dry.splitlines() if l.startswith('x86_64-linux-gnu-g++') and f'{zrodlo}.cpp' in l)
+        cmd = next(l for l in dry.splitlines() if l.startswith('g++') and f'{zrodlo}.cpp' in l)
         parts = shlex.split(cmd)
         parts[parts.index('-o') + 1] = str(OUT / f'{zrodlo}_shadow.o')
         parts = [str(shadow / f'{zrodlo}.cpp') if p == f'jadro/fs/{zrodlo}.cpp' else p for p in parts if p != '-fstack-usage']
@@ -61,7 +61,7 @@ def zbuduj():
     zamienniki.update(shadow_objs)
     zamienniki['scheduler.o'] = str(OUT / 'scheduler_diag.o')
     objects = [zamienniki.get(o, o) for o in get_make_objs()]
-    run_cmd(['x86_64-linux-gnu-g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
+    run_cmd(['g++', '-T', 'jadro/arch/linker.ld', '-nostdlib', '-no-pie', '-static', '-Wl,-z,noexecstack',
              '-Wl,-z,max-page-size=0x1000', '-Wl,--build-id=none', '-o', str(OUT / 'kernel.elf'), *objects, '-lgcc'])
     stage = OUT / 'iso'
     if stage.exists(): shutil.rmtree(stage)

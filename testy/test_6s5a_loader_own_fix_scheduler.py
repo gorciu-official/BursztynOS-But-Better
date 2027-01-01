@@ -4,7 +4,7 @@
 Wycina z jadro/bws/scheduler.cpp fragmenty BEZ ZMIAN (rekord ZasobyDoZwolnienia, kolejki zdarzen, odczyt/zapis stanu,
 warunek uruchamialnosci, budzenie po timeoucie/myszy/klawiaturze, usuwanie zdarzen, zadanie zakonczenia, reaper
 posprzataj_zakonczone_procesy z deklaracjami hookow, logi i sama funkcja przejecia), sprawdza, ze kazdy fragment jest bajtowym podciagiem zrodla, zapisuje je do KATALOG/wyciag_*.inc
-z manifestem SHA-256, kompiluje testy/test_6s5a_loader_own_fix_scheduler_host.cpp (g++-13, ASan/UBSan) i uruchamia.
+z manifestem SHA-256, kompiluje testy/test_6s5a_loader_own_fix_scheduler_host.cpp (g++, ASan/UBSan) i uruchamia.
 Zastepowane sa wylacznie: prymitywy IRQ (pushfq/cli/sti), odczyt CR3, klog_serial, HPET (pcm_sched_now -> 0) oraz
 operacje zewnetrzne reapera (hooki BWS/GUI/PCM/SHM, VMM, translacja, stos Ring 0, FPU) jako rejestratory wywolan.
 Uzycie: python3 -I testy/test_6s5a_loader_own_fix_scheduler.py KATALOG_WYJSCIA
@@ -114,7 +114,7 @@ def main():
           '-Ijadro/rdzen -Isterowniki/pci -Isterowniki/virtio -Isterowniki/czas -Isterowniki/platforma '
           '-Isterowniki/magazyn -Isterowniki/grafika -Isterowniki/siec -Isterowniki/wejscie -Isterowniki').split()
     binarny = wyj / 'test-scheduler-przejecie'
-    subprocess.run(['g++-13', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-fsanitize=address,undefined',
+    subprocess.run(['g++', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-fsanitize=address,undefined',
                     '-fno-sanitize-recover=all', '-fno-omit-frame-pointer', f'-I{wyj}', *hi,
                     'testy/test_6s5a_loader_own_fix_scheduler_host.cpp', '-o', str(binarny)], cwd=KORZEN, check=True)
     env = dict(os.environ, ASAN_OPTIONS='detect_leaks=1:halt_on_error=1', UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1')

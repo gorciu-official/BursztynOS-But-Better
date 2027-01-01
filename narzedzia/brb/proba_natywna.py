@@ -59,7 +59,7 @@ def sprawdz_dysk(obraz, kat, bpr, jadro, jadro_b=None):
         wymagaj(not jadro_b or (t / 'JADRO_B.BIN').read_bytes() == Path(jadro_b).read_bytes(), 'jądro slotu B inne niż w pakiecie aktualizacji')
         wymagaj(b'GRUB' not in program and b'grub' not in cfg.lower(), 'ślad GRUB w plikach rozruchowych')
         prog = t / 'sprawdz'
-        subprocess.run([os.environ.get('HOST_CXX', 'g++-13'), '-std=c++17', '-O1', '-Wall', '-Wextra', '-DBRB_TEST_HOSTA', '-I.',
+        subprocess.run([os.environ.get('HOST_CXX', 'g++'), '-std=c++17', '-O1', '-Wall', '-Wextra', '-DBRB_TEST_HOSTA', '-I.',
                         'narzedzia/brb/sprawdz_dysk_bpr.cpp', 'rozruch/brb/uefi/cel_zainstalowany.cpp',
                         *(f'rozruch/brb/wspolne/{m}.cpp' for m in ('konfiguracja', 'zainstalowany', 'sha256', 'iso9660', 'elf64',
                           'moduly_rozruchu', 'pamiec_podstawowa', 'log_szeregowy')), '-o', prog], cwd=W.ROOT, check=True)

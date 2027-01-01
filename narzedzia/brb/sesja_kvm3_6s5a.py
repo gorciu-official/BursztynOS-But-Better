@@ -476,7 +476,7 @@ def przebieg_glowny():  # pragma: no cover - uruchamia QEMU/KVM: WYLACZNIE po os
                                               'efi_sha256': o.efi}, uklad)
     if b:
         return odmowa(f'tozsamosc artefaktow: {b}')
-    okna = zakresy_okna(I.parsuj_nm(subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', o.elf], capture_output=True,
+    okna = zakresy_okna(I.parsuj_nm(subprocess.run(['nm', '-C', '-S', o.elf], capture_output=True,
                                                    text=True, check=True).stdout))
     import awaryjne_6s5a as AW
     try:                                                     # V6-OBS-R: sciezka B (CFI, miejsca wywolan) z TEGO ELF;

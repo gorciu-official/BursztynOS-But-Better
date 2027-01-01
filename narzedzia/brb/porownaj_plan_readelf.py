@@ -17,8 +17,8 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument('test')
     a.add_argument('jadro')
-    a.add_argument('--readelf', default='x86_64-linux-gnu-readelf')
-    a.add_argument('--objdump', default='x86_64-linux-gnu-objdump')
+    a.add_argument('--readelf', default='readelf')
+    a.add_argument('--objdump', default='objdump')
     a = a.parse_args()
     bledy = []
     brb = subprocess.run([a.test, '--jadro', a.jadro], capture_output=True, text=True)

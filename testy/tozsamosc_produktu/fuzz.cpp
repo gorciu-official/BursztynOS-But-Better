@@ -39,7 +39,7 @@ int main(int argc,char** argv){assert(argc==2);std::string dir=argv[1];
   assert(r.rsa<=4);maxrsa=std::max(maxrsa,size_t(r.rsa));peak=std::max(peak,TestIdentity::peak);assert(TestIdentity::live==0);
   if(r.stan!=Stan::Uwierzytelniona){const Tozsamosc zero{};assert(!std::memcmp(&zero,&r.tozsamosc,sizeof zero));}
  }
- std::cout<<"{\"seed\":\"0x5b025b02\",\"mechanism\":\"GCC13 trace-pc edge-bitmap feedback, ASan/UBSan/LSan\",\"raw_structured_iterations\":"<<iterations<<",\"parser_accepted\":"<<accepted<<",\"new_corpus_entries\":"<<retained<<",\"parser_bitmap_slots\":"<<parsercoverage<<",\"final_bitmap_slots\":"<<covered()<<",\"crypto_iterations\":"<<crypto_iterations<<",\"max_rsa_calls\":"<<maxrsa<<",\"peak_heap_bytes\":"<<peak<<",\"outstanding\":"<<TestIdentity::live<<",\"crashes\":0}\n";
+ std::cout<<"{\"seed\":\"0x5b025b02\",\"mechanism\":\"GCC trace-pc edge-bitmap feedback, ASan/UBSan/LSan\",\"raw_structured_iterations\":"<<iterations<<",\"parser_accepted\":"<<accepted<<",\"new_corpus_entries\":"<<retained<<",\"parser_bitmap_slots\":"<<parsercoverage<<",\"final_bitmap_slots\":"<<covered()<<",\"crypto_iterations\":"<<crypto_iterations<<",\"max_rsa_calls\":"<<maxrsa<<",\"peak_heap_bytes\":"<<peak<<",\"outstanding\":"<<TestIdentity::live<<",\"crashes\":0}\n";
  // Retain every feedback-selected reproduction input, no private keys.
  for(size_t i=6;i<corpus.size();++i){std::ofstream f(dir+"/corpus/"+std::to_string(i)+".bin",std::ios::binary);f.write(reinterpret_cast<const char*>(corpus[i].data()),corpus[i].size());}
 }

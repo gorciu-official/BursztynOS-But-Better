@@ -59,7 +59,7 @@ def buduj_jadra():
     subprocess.run(['cp', '-a', '--reflink=auto', W.WORK, DRZEWO], check=True)
     akt, wersja = DRZEWO / 'jadro/aktualizacja/aktualizacja.cpp', DRZEWO / 'jadro/rdzen/wersja_systemu.h'
     akt0, wersja0 = akt.read_text(), wersja.read_text()
-    cc, cxx = W.compiler('gcc-13'), W.compiler('g++-13')
+    cc, cxx = W.compiler('gcc'), W.compiler('g++')
     env = {k: v for k, v in os.environ.items() if not k.startswith(('BURSZTYN', 'BRB', 'MAKE', 'MFLAGS'))}
     suma = {'jadro_glowne': wzor}
     for v in (BAZA, NOWA, ZLA):
@@ -69,9 +69,9 @@ def buduj_jadra():
             raise SystemExit('wersja_systemu.h: nie znaleziono numeru wersji')
         wersja.write_text(nowa)
         print(f'[PROBA-AB] Jądro {v}', flush=True)
-        W.run(['make', '-j1', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}', 'CROSS=x86_64-linux-gnu-', 'BRB_BUILD=.brb-build',
+        W.run(['make', '-j1', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}', 'CROSS=', 'BRB_BUILD=.brb-build',
                'MUZYKA_W_ISO=0', 'BURSZTYN_AKT_TRUST_ROOT=test', 'system_operacyjny.bin'], DRZEWO, env)
-        W.run([sys.executable, 'narzedzia/package_release_kernel.py', 'system_operacyjny.bin', JADRA / f'{v}.bin', 'x86_64-linux-gnu-objcopy'], DRZEWO, env)
+        W.run([sys.executable, 'narzedzia/package_release_kernel.py', 'system_operacyjny.bin', JADRA / f'{v}.bin', 'objcopy'], DRZEWO, env)
         dane = (JADRA / f'{v}.bin').read_bytes()
         if (SRODKI + v).encode() not in dane or (b'Kontrolowana awaria przed potwierdzeniem slotu.\0' in dane) != (v == ZLA):
             raise SystemExit(f'Jądro {v} nie jest oczekiwanym wariantem próbnym')
@@ -173,7 +173,7 @@ def wgraj(p, obraz, v):
     with tempfile.TemporaryDirectory(dir=p) as t, blokada_qemu.WylacznoscQemu(0):
         prog = Path(t) / 'wgraj'
         inkl = [f'-Ijadro/{d}' for d in ('fs', 'mm', 'arch', 'bws', 'gui', 'rdzen', 'diag', 'aktualizacja')]
-        W.run([os.environ.get('HOST_CXX', 'g++-13'), '-std=gnu++17', '-O2', '-I.', *inkl, '-Isterowniki/magazyn', '-Isterowniki/czas',
+        W.run([os.environ.get('HOST_CXX', 'g++'), '-std=gnu++17', '-O2', '-I.', *inkl, '-Isterowniki/magazyn', '-Isterowniki/czas',
                '-DBURSZTYN_PSF_HOST_TEST', 'narzedzia/brb/wgraj_aktualizacje_ab.cpp', 'jadro/fs/psf.cpp', 'jadro/fs/storage_format.cpp', '-o', prog])
         pliki = [p / obraz, p / f'{v}.wykaz', p / f'bursztyn-{v}.akt']
         if subprocess.run([prog, 'sprawdz', *pliki], capture_output=True).returncode:
@@ -251,7 +251,7 @@ def przecwicz(o):
     p = katalog(o.proba)
     isodir = W.ROOT / 'isodir'
     test = '.brb-build/host/ab/test-bpr-ab'
-    cxx = os.environ.get('HOST_CXX', 'g++-13')
+    cxx = os.environ.get('HOST_CXX', 'g++')
     W.run(['make', '-j1', f'HOST_CXX={cxx}', test])
     with tempfile.TemporaryDirectory(dir=KAT, prefix='przecwicz-') as t:
         t = Path(t)

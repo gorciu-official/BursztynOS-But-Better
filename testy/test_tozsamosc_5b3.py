@@ -66,7 +66,7 @@ def main():
     ]
     flags_san = ['-O1', '-g', '-fno-pie', '-fno-omit-frame-pointer',
                  '-fsanitize=address,undefined', '-ffunction-sections', '-fdata-sections']
-    cpp_san = ['g++-13', '-std=c++17', *flags_san, *incs, '-no-pie']
+    cpp_san = ['g++', '-std=c++17', *flags_san, *incs, '-no-pie']
     cmd_san = [*cpp_san, 'testy/test_tozsamosc_5b3.cpp', 'testy/tozsamosc_produktu/hooks.cpp',
                'jadro/fs/tozsamosc_produktu.cpp', *build['link'], '-o', OUT / 'host-5b3']
     run(cmd_san)
@@ -80,7 +80,7 @@ def main():
     (EVID / 'benchmark-5b3-sanitized.json').write_bytes((OUT5B2 / 'benchmark-5b3.json').read_bytes())
 
     # Native Tarcza UI v2 + v1 fallback host test under ASan/UBSan/LSan
-    run(['g++-13', '-std=c++17', *flags_san, *incs, '-no-pie',
+    run(['g++', '-std=c++17', *flags_san, *incs, '-no-pie',
          'testy/test_tozsamosc_5b3_ui.cpp', '-Wl,--gc-sections', '-o', OUT / 'host-5b3-ui'])
     r_ui = run([OUT / 'host-5b3-ui'], capture_output=True, text=True)
     print(r_ui.stdout, end='')
@@ -90,15 +90,15 @@ def main():
     o2_objs = []
     for name in ['rsa', 'rsa_internal', 'bignum', 'sha256', 'md', 'oid', 'platform_util', 'constant_time']:
         obj = OUT / (name + '-o2.o')
-        run(['gcc-13', '-std=c99', *o2_flags, *incs, '-include', 'limits.h',
+        run(['gcc', '-std=c99', *o2_flags, *incs, '-include', 'limits.h',
              '-c', f'biblioteki/mbedtls/library/{name}.c', '-o', obj])
         o2_objs.append(obj)
     wrap = ['mbedtls_sha256_starts_ret', 'mbedtls_sha256_update_ret', 'mbedtls_sha256_finish_ret',
             'mbedtls_rsa_import_raw', 'mbedtls_rsa_complete', 'mbedtls_rsa_check_pubkey',
             'mbedtls_rsa_rsassa_pkcs1_v15_verify']
     o2_link = [*o2_objs, *['-Wl,--wrap=' + w for w in wrap], '-Wl,--gc-sections']
-    run(['g++-13', '-std=c++17', *o2_flags, *incs, '-no-pie',
-         '-DBENCH_ENV_LABEL="host GCC13 -O2 (non-sanitized), not guest or hardware"',
+    run(['g++', '-std=c++17', *o2_flags, *incs, '-no-pie',
+         '-DBENCH_ENV_LABEL="host GCC -O2 (non-sanitized), not guest or hardware"',
          '-DBENCH_OUT_NAME="benchmark-5b3-o2.json"',
          'testy/test_tozsamosc_5b3.cpp', 'testy/tozsamosc_produktu/hooks.cpp',
          'jadro/fs/tozsamosc_produktu.cpp', *o2_link, '-o', OUT / 'host-5b3-o2'])

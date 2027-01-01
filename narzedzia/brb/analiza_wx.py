@@ -9,7 +9,7 @@ i VA zapisywalny), strony uzytkownika, uprawnienia sekcji obrazu jadra (.text/.r
 Nie jest to dowod W^X - jedynie pomiar stanu w jednej chwili (pulpit gotowy). Ograniczenie: QEMU wypisuje flagi
 LISCIA (nie uprawnienia efektywne po wszystkich poziomach); wpis z flaga P (PSE) traktowany jako strona 2 MiB.
 
-Uzycie: analiza_wx.py <monitor-info-tlb.txt> <system_operacyjny.bin> [--nm x86_64-linux-gnu-nm]
+Uzycie: analiza_wx.py <monitor-info-tlb.txt> <system_operacyjny.bin> [--nm nm]
 """
 import argparse
 import re
@@ -34,7 +34,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('tlb')
     ap.add_argument('elf')
-    ap.add_argument('--nm', default='x86_64-linux-gnu-nm')
+    ap.add_argument('--nm', default='nm')
     a = ap.parse_args()
     tekst = open(a.tlb, encoding='latin-1').read().replace('\\r\\n', '\n').replace('\\n', '\n')
     wpisy = []

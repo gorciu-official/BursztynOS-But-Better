@@ -6,7 +6,7 @@ jadro/bws/scheduler.cpp).
 Lustro: git archive HEAD (bez docs/) + nakladka plikow zmienionych w drzewie roboczym + wyciagi .hda-test/repair/*.inc
 + test_dzwieku.bin; repozytorium nietkniete.
 Wyrocznie:
-  T  test runtime loadera (testy/test_dzwieku_loader.cpp, produkcyjny loader.cpp, g++-13, ASan/UBSan, trace=0),
+  T  test runtime loadera (testy/test_dzwieku_loader.cpp, produkcyjny loader.cpp, g++, ASan/UBSan, trace=0),
   H  ten sam test w wariancie -DTEST_BRAK_HOOKA_ZNISZCZENIA (slaby VmmZniszczPrzestrzenProcesuSprawdzona nierozwiazany),
   S  test strukturalny testy/test_6s5a_loader_own_fix_struktura.py,
   P  wykonanie PRODUKCYJNEJ scheduler_rezerwacja_loadera_terminalna (testy/test_6s5a_loader_own_fix_scheduler.py).
@@ -31,7 +31,7 @@ SC = 'jadro/bws/scheduler.cpp'
 HI = ('-I. -Ijadro/arch -Ijadro/mm -Ijadro/fs -Ijadro/bws -Ijadro/gui -Ijadro/siec -Ijadro/aktualizacja -Ijadro/diag '
       '-Ijadro/rdzen -Isterowniki/pci -Isterowniki/virtio -Isterowniki/czas -Isterowniki/platforma -Isterowniki/magazyn '
       '-Isterowniki/grafika -Isterowniki/siec -Isterowniki/wejscie -Isterowniki').split()
-FL = ['g++-13', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Wpedantic', '-fno-omit-frame-pointer', '-fno-pie',
+FL = ['g++', '-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Wpedantic', '-fno-omit-frame-pointer', '-fno-pie',
       '-no-pie', '-ffunction-sections', '-fdata-sections', '-fsanitize=address,undefined', '-Wl,--gc-sections']
 ENV = dict(os.environ, ASAN_OPTIONS='detect_leaks=1:halt_on_error=1', UBSAN_OPTIONS='halt_on_error=1:print_stacktrace=1')
 

@@ -2,7 +2,7 @@
 """6-S.5a-GPU-MODESET-R: ukierunkowana kampania mutacyjna poprawki tozsamosci zasobu w transakcji modesetu VirtIO-GPU.
 
 Mutowany jest wylacznie sterowniki/virtio/virtio_gpu.cpp - w KOPII w katalogu wyniku (repozytorium nie jest
-modyfikowane). Pozostale jednostki test-virtio-pci (komenda celu Makefile test-virtio-pci, g++-13, ASan/UBSan) sa
+modyfikowane). Pozostale jednostki test-virtio-pci (komenda celu Makefile test-virtio-pci, g++, ASan/UBSan) sa
 kompilowane raz. Wyrocznia: przypadki test_gpu_modeset_r_* i test_gpu_safe_* (procedura dzielona: kazdy RUN_TEST
 w osobnym procesie, BURSZTYN_HOST_TEST_DOKLADNIE). Mutant WYKRYTY = co najmniej jeden przypadek z rc != 0.
 Przebieg bazowy (kopia bez mutacji) musi przejsc w calosci, inaczej kampania jest przerywana.
@@ -74,7 +74,7 @@ def kampania(wyj):
     obiekty = []
     for s in WSPOLNE:
         o = obj / (s.replace('/', '_') + '.o'); obiekty.append(str(o))
-        r = subprocess.run(['g++-13', *FL, '-c', s, '-o', str(o)], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+        r = subprocess.run(['g++', *FL, '-c', s, '-o', str(o)], stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         if r.returncode: sys.exit(f'kompilacja wspolna nieudana: {s}')
     log.close()
     testy = lista_testow()
@@ -84,7 +84,7 @@ def kampania(wyj):
         d = wyj / nazwa; d.mkdir()
         (d / 'virtio_gpu.cpp').write_text(tekst)
         with open(d / 'budowa.log', 'w') as f:
-            r = subprocess.run(['g++-13', *FL, str(d / 'virtio_gpu.cpp'), *obiekty, '-o', str(d / 'test-virtio-pci')],
+            r = subprocess.run(['g++', *FL, str(d / 'virtio_gpu.cpp'), *obiekty, '-o', str(d / 'test-virtio-pci')],
                                stdout=f, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
         if r.returncode: return {'budowa': r.returncode, 'przypadki': {}}
         przyp = {}

@@ -187,7 +187,7 @@ def gdb(elf, wyrazenia, typy):
 
 
 def symbole(elf, wzorce):
-    nm = subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', str(elf)], capture_output=True, text=True, check=True).stdout
+    nm = subprocess.run(['nm', '-C', '-S', str(elf)], capture_output=True, text=True, check=True).stdout
     tab = I.parsuj_nm(nm)
     sym, rozm, braki = {}, {}, []
     for k, wz in wzorce.items():
@@ -209,7 +209,7 @@ def kanoniczny(u):
 def format_diag(elf):
     """4 = deskryptor + magazyn poza obrazem (diag v4, symbol diag6s5ar4_uzbroj), 3 = bufor z epokami (diag v3,
     symbol diag6s5ar3_uzbroj), 1 = bufor liniowy (diag v2). Oba symbole naraz = blad (niejednoznaczny artefakt)."""
-    nm = subprocess.run(['x86_64-linux-gnu-nm', str(elf)], capture_output=True, text=True, check=True).stdout
+    nm = subprocess.run(['nm', str(elf)], capture_output=True, text=True, check=True).stdout
     v6 = bool(re.search(r'\sT diag6s5ar6_uzbroj$', nm, re.M))
     v4 = bool(re.search(r'\sT diag6s5ar4_uzbroj$', nm, re.M))
     v3 = bool(re.search(r'\sT diag6s5ar3_uzbroj$', nm, re.M))

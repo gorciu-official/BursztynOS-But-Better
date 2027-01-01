@@ -60,7 +60,7 @@ def stan_cpu(qmp):
 
 def segmenty():
     seg = []
-    for nr, l in enumerate(x for x in run('x86_64-linux-gnu-readelf', '-lW', ELF).splitlines() if x.strip().startswith('LOAD')):
+    for nr, l in enumerate(x for x in run('readelf', '-lW', ELF).splitlines() if x.strip().startswith('LOAD')):
         p = l.split()
         seg.append({'nr': nr, 'off': int(p[1], 16), 'va': int(p[2], 16), 'filesz': int(p[4], 16), 'memsz': int(p[5], 16),
                     'flg': ''.join(p[6:-1])})

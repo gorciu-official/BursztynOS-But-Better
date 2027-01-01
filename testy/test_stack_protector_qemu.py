@@ -80,7 +80,7 @@ def get_mbedtls_objs():
 
 
 def build_disposable_iso(kernel_elf: Path, iso_out: Path, cmdline_extra: str):
-    run_cmd(["x86_64-linux-gnu-strip", "--strip-debug", "--strip-unneeded", str(kernel_elf)])
+    run_cmd(["strip", "--strip-debug", "--strip-unneeded", str(kernel_elf)])
     z_drzewa(iso_out, ROOT / "isodir", parametry=cmdline_extra, jadro=kernel_elf, pomin={"tapety.pak"})
 
 
@@ -280,7 +280,7 @@ extern "C" __attribute__((noreturn)) void _start() {
     )
 
     common_flags = [
-        "x86_64-linux-gnu-g++",
+        "g++",
         "-std=gnu++17", "-O2", "-ffreestanding",
         "-fno-asynchronous-unwind-tables", "-fno-unwind-tables",
         "-mcmodel=large", "-mno-red-zone", "-mno-mmx", "-mno-sse", "-mno-sse2",
@@ -298,15 +298,15 @@ extern "C" __attribute__((noreturn)) void _start() {
 
     run_cmd([*common_flags, "-c", str(ring3_src), "-o", str(ring3_o)])
     run_cmd([
-        "x86_64-linux-gnu-ld",
+        "ld",
         "--gc-sections", "-T", "programy/menedzer_okien/menedzer_okien_linker.ld",
         "-nostdlib", "-no-pie",
         "--undefined=__stack_chk_guard", "--undefined=__stack_chk_fail",
         str(ring3_o), "bursztyn_gui.o", "-o", str(ring3_elf),
     ])
-    run_cmd(["x86_64-linux-gnu-objcopy", "-O", "binary", str(ring3_elf), str(ring3_bin)])
+    run_cmd(["objcopy", "-O", "binary", str(ring3_elf), str(ring3_bin)])
     run_cmd(
-        ["x86_64-linux-gnu-ld", "-r", "-b", "binary", "menedzer_okien.bin", "-o", "menedzer_okien_blob.o"],
+        ["ld", "-r", "-b", "binary", "menedzer_okien.bin", "-o", "menedzer_okien_blob.o"],
         cwd=SSP_DIR,
     )
 
@@ -317,15 +317,15 @@ extern "C" __attribute__((noreturn)) void _start() {
 
     run_cmd([*common_flags, "-c", str(survivor_src), "-o", str(surv_o)])
     run_cmd([
-        "x86_64-linux-gnu-ld",
+        "ld",
         "--gc-sections", "-T", "programy/test/test_linker.ld",
         "-nostdlib", "-no-pie",
         "--undefined=__stack_chk_guard", "--undefined=__stack_chk_fail",
         str(surv_o), "bursztyn_gui.o", "-o", str(surv_elf),
     ])
-    run_cmd(["x86_64-linux-gnu-objcopy", "-O", "binary", str(surv_elf), str(surv_bin)])
+    run_cmd(["objcopy", "-O", "binary", str(surv_elf), str(surv_bin)])
     run_cmd(
-        ["x86_64-linux-gnu-ld", "-r", "-b", "binary", "test.bin", "-o", "test_blob.o"],
+        ["ld", "-r", "-b", "binary", "test.bin", "-o", "test_blob.o"],
         cwd=SSP_DIR,
     )
 
@@ -340,7 +340,7 @@ extern "C" __attribute__((noreturn)) void _start() {
             objs_ring3.append(o)
 
     run_cmd([
-        "x86_64-linux-gnu-g++",
+        "g++",
         "-T", "jadro/arch/linker.ld", "-nostdlib", "-no-pie", "-static",
         "-Wl,-z,noexecstack", "-Wl,-z,max-page-size=0x1000", "-Wl,--build-id=none",
         "-o", str(kernel_ring3_elf),
@@ -384,7 +384,7 @@ def test_ring0_ssp_failstop(base_objs, mbedtls_objs):
     print("[SSP-QEMU] 2/2 Budowanie izolowanego testu Ring 0 SSP fail-stop...")
     stos_ssp_o = SSP_DIR / "stos_jadra_ssp.o"
     run_cmd([
-        "x86_64-linux-gnu-g++",
+        "g++",
         "-mgeneral-regs-only", "-std=gnu++17", "-O2", "-g",
         "-ffreestanding", "-fno-asynchronous-unwind-tables", "-fno-unwind-tables",
         "-mcmodel=large", "-mno-red-zone", "-mno-mmx", "-mno-sse", "-mno-sse2",
@@ -402,7 +402,7 @@ def test_ring0_ssp_failstop(base_objs, mbedtls_objs):
     ]
 
     run_cmd([
-        "x86_64-linux-gnu-g++",
+        "g++",
         "-T", "jadro/arch/linker.ld", "-nostdlib", "-no-pie", "-static",
         "-Wl,-z,noexecstack", "-Wl,-z,max-page-size=0x1000", "-Wl,--build-id=none",
         "-o", str(kernel_ring0_elf),

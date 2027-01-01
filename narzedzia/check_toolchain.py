@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Verify Bursztyn OS C/C++ compiler versions and guard against stale object files.
+"""Verify Bursztyn OS C/C++ compilers and guard against stale object files.
 
 No silent fallback is ever performed: if the selected compiler is missing,
-not GNU GCC/G++, or does not match the required major version, this script
-exits non-zero with an explicit diagnostic.
+or not GNU GCC/G++, this script exits
+non-zero with an explicit diagnostic.
 """
 import argparse
 import os
@@ -27,15 +27,12 @@ def resolve_compiler(cmd: str) -> str:
     return shutil.which(cmd) or ''
 
 
-def probe_compiler(label: str, cmd: str, lang: str, expected_major: int, require_x86_64: bool) -> dict:
+def probe_compiler(label: str, cmd: str, lang: str, require_x86_64: bool) -> dict:
     resolved = resolve_compiler(cmd)
     if not resolved:
         raise RuntimeError(
             f"[TOOLCHAIN BLAD] Nie znaleziono kompilatora {label}='{cmd}'.\n"
-            f"  Wymagany jest wspierany kompilator GCC {expected_major}.x (brak cichego fallbacku).\n"
-            f"  Zainstaluj pakiety: gcc-{expected_major} g++-{expected_major} "
-            f"gcc-{expected_major}-x86-64-linux-gnu g++-{expected_major}-x86-64-linux-gnu\n"
-            f"  albo jawnie wskaz obslugiwany kompilator GCC {expected_major}.x."
+            f"  Zainstaluj pakiety gcc i g++ (dla x86_64-linux-gnu) albo jawnie wskaz kompilator GCC."
         )
 
     try:
@@ -98,7 +95,7 @@ def probe_compiler(label: str, cmd: str, lang: str, expected_major: int, require
         raise RuntimeError(
             f"[TOOLCHAIN BLAD] Niewspierany kompilator {label}='{cmd}' ({resolved}).\n"
             f"  Wykryto: {banner or 'nie-GCC'}\n"
-            f"  Wymagany jest GNU GCC {expected_major}.x (brak cichego fallbacku)."
+            f"  Wymagany jest GNU GCC (brak cichego fallbacku)."
         )
 
     try:
@@ -107,15 +104,6 @@ def probe_compiler(label: str, cmd: str, lang: str, expected_major: int, require
         raise RuntimeError(
             f"[TOOLCHAIN BLAD] Nieprawidlowa wartosc __GNUC__ dla {label}='{cmd}': {macros['__GNUC__']!r}"
         ) from exc
-
-    if gnuc_major != expected_major:
-        raise RuntimeError(
-            f"[TOOLCHAIN BLAD] Niewspierana wersja kompilatora {label}='{cmd}' ({resolved}).\n"
-            f"  Wykryto: GCC {full_version or gnuc_major} ({banner})\n"
-            f"  Wspierana linia Bursztyn OS: GCC {expected_major}.x (np. x86_64-linux-gnu-gcc-{expected_major} / "
-            f"x86_64-linux-gnu-g++-{expected_major}).\n"
-            f"  Przerwano kompilacje bez cichego przelaczania na inny kompilator."
-        )
 
     if require_x86_64 and not machine.startswith('x86_64-'):
         raise RuntimeError(
@@ -200,7 +188,6 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--cc', required=True, help='Target C compiler command')
     ap.add_argument('--cxx', required=True, help='Target C++ compiler command')
-    ap.add_argument('--expected-major', type=int, default=13, help='Supported GCC major version (default: 13)')
     ap.add_argument('--host-cc', help='Optional host C compiler command to verify')
     ap.add_argument('--host-cxx', help='Optional host C++ compiler command to verify')
     ap.add_argument('--stamp', type=pathlib.Path, help='Toolchain stamp file to create/update on mismatch')
@@ -210,8 +197,8 @@ def main() -> int:
     args = ap.parse_args()
 
     try:
-        cc_info = probe_compiler('CC', args.cc, 'c', args.expected_major, require_x86_64=True)
-        cxx_info = probe_compiler('CXX', args.cxx, 'c++', args.expected_major, require_x86_64=True)
+        cc_info = probe_compiler('CC', args.cc, 'c', require_x86_64=True)
+        cxx_info = probe_compiler('CXX', args.cxx, 'c++', require_x86_64=True)
         if cc_info['full_version'] != cxx_info['full_version']:
             raise RuntimeError(
                 f"[TOOLCHAIN BLAD] Niezgodne wersje kompilatorow docelowych: "
@@ -220,9 +207,9 @@ def main() -> int:
             )
         host_infos = []
         if args.host_cc:
-            host_infos.append(probe_compiler('HOST_CC', args.host_cc, 'c', args.expected_major, require_x86_64=False))
+            host_infos.append(probe_compiler('HOST_CC', args.host_cc, 'c', require_x86_64=False))
         if args.host_cxx:
-            host_infos.append(probe_compiler('HOST_CXX', args.host_cxx, 'c++', args.expected_major, require_x86_64=False))
+            host_infos.append(probe_compiler('HOST_CXX', args.host_cxx, 'c++', require_x86_64=False))
     except RuntimeError as exc:
         print(str(exc), file=sys.stderr)
         return 1
@@ -235,7 +222,6 @@ def main() -> int:
 
     if args.stamp is not None:
         stamp_body = (
-            f"expected_major={args.expected_major}\n"
             f"cc_cmd={cc_info['cmd']}\n"
             f"cc_real={cc_info['resolved']}\n"
             f"cc_ver={cc_info['full_version']}\n"
@@ -247,7 +233,7 @@ def main() -> int:
             f"cxx_machine={cxx_info['machine']}\n"
             f"cxx_banner={cxx_info['banner']}\n"
         )
-        mismatched = find_mismatched_objects(args.root, args.expected_major) if args.check_objects else []
+        mismatched = find_mismatched_objects(args.root, cc_info['major']) if args.check_objects else []
         existing = args.stamp.read_text(encoding='utf-8') if args.stamp.is_file() else None
         needs_write = existing != stamp_body or bool(mismatched)
         if mismatched:

@@ -123,9 +123,6 @@ def compiler(name):
     path = shutil.which(name)
     if not path:
         raise RuntimeError(f'Brak kompilatora {name}')
-    version = subprocess.check_output([path, '-dumpfullversion'], text=True).strip()
-    if version.split('.')[0] != '13':
-        raise RuntimeError(f'Wymagany GCC/G++ 13: {name} ({version})')
     return str(Path(path).resolve())
 
 
@@ -198,7 +195,7 @@ def build(o):
         or name not in sources
         for name in sources.keys() | built_sources.keys() if sources.get(name) != built_sources.get(name))
     args = ['make', '-j1', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}',
-            'CROSS=x86_64-linux-gnu-', 'BRB_BUILD=.brb-build', 'MUZYKA_W_ISO=0']
+            'CROSS=', 'BRB_BUILD=.brb-build', 'MUZYKA_W_ISO=0']
     env['MUZYKA_W_ISO'] = o.muzyka
     outputs = {'jadro': KERNEL, 'efi': EFI, 'tapety': WORK / 'tapety.pak',
                'ustawienia': WORK / 'ustawienia.bin'}
@@ -222,7 +219,7 @@ def build(o):
         publication.unlink(missing_ok=True)   # przerwane pakowanie nie może później uchodzić za aktualne
         print('[BRB-DEV] Pakowanie lokalnego ISO Live.', flush=True)
         run([sys.executable, 'narzedzia/package_release_kernel.py', KERNEL, PUBLIC,
-             'x86_64-linux-gnu-objcopy'], WORK, env)
+             'objcopy'], WORK, env)
         epoch = subprocess.check_output(['git', 'log', '-1', '--format=%ct'], cwd=ROOT, text=True).strip()
         candidate = PACK / ISO.name
         run([sys.executable, 'narzedzia/brb/zbuduj_iso_brb6.py', '--brb', EFI, '--jadro', PUBLIC,
@@ -367,8 +364,8 @@ def launch(o):
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument('mode', choices=['buduj', 'uruchom', 'polecenie', 'wewnatrz'])
-    a.add_argument('--cc', default='x86_64-linux-gnu-gcc-13')
-    a.add_argument('--cxx', default='x86_64-linux-gnu-g++-13')
+    a.add_argument('--cc', default='gcc')
+    a.add_argument('--cxx', default='g++')
     a.add_argument('--qemu', default='qemu-system-x86_64')
     a.add_argument('--code', default='/usr/share/OVMF/OVMF_CODE_4M.fd')
     a.add_argument('--vars', default='/usr/share/OVMF/OVMF_VARS_4M.fd')

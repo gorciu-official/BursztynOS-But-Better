@@ -33,7 +33,7 @@ def main():
         print(__doc__)
         return 2
     elf, wyj, korzen, nastepniki = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4:]
-    d = subprocess.run(['x86_64-linux-gnu-objdump', '-d', '--no-show-raw-insn', elf], capture_output=True, text=True,
+    d = subprocess.run(['objdump', '-d', '--no-show-raw-insn', elf], capture_output=True, text=True,
                        check=True).stdout
     funkcje = {}   # nazwa -> dict
     adres_nazwa = {}

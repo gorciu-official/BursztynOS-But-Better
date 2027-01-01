@@ -6,7 +6,7 @@ R3, R6, R10 dostosowane do nowego tekstu (ta sama mutacja semantyczna) oraz R12.
 Infrastruktura trwalosci z Fazy 6-S.5a-H (mutanty_audytora_6s5a.py): dziennik JSONL z fsync (URUCHOMIONY przed
 mutantem, stan koncowy po nim), tozsamosc kampanii, klucz = SHA-256 (zrodla, test, runner, definicja, konfiguracja),
 wznowienie (URUCHOMIONY bez wyniku -> PRZERWANY, nigdy WYKRYTY). Kopia zrodel w katalogu kampanii; drzewo robocze
-nietkniete (sumy przed/po). Jeden podproces naraz: kompilacja g++-13 (ASan/UBSan), potem test.
+nietkniete (sumy przed/po). Jeden podproces naraz: kompilacja g++ (ASan/UBSan), potem test.
 Limity podprocesow: czas (kompilacja/test), RLIMIT_FSIZE, RLIMIT_CORE 0, setsid, PDEATHSIG. BEZ RLIMIT_AS: ASan rezerwuje
 terabajty wirtualnej przestrzeni cienia; pamiec ogranicza scope obciazenia (MemoryMax, swap 0) uruchamiacza.
 Stany: WYKRYTY (kod 1 + linie FAIL bez raportu sanitizera albo z raportem PO pierwszej linii FAIL - pole
@@ -43,7 +43,7 @@ M6S4 = _modul('mutanty_6s4')              # MUTANTY (21) i stale historyczne H0
 I, S, V = M6S4.I, M6S4.S, M6S4.V
 TEST = 'testy/test_6s4_cykl_shm_host.cpp'
 ZRODLA = M6S4.ZRODLA
-KOMPILATOR = 'g++-13'
+KOMPILATOR = 'g++'
 FLAGI = M6S4.FLAGI
 
 # Wzorce 6-S.4 zmienione przez poprawke 6-S.5a-SHM (ta sama mutacja semantyczna na nowym tekscie).

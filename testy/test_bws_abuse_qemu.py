@@ -260,7 +260,7 @@ extern "C" __attribute__((noreturn)) void _start() {
     )
 
     common_flags = [
-        "x86_64-linux-gnu-g++-13",
+        "g++",
         "-std=gnu++17", "-O2", "-ffreestanding",
         "-fno-asynchronous-unwind-tables", "-fno-unwind-tables",
         "-mcmodel=large", "-mno-red-zone", "-mno-mmx", "-mno-sse", "-mno-sse2",
@@ -278,16 +278,16 @@ extern "C" __attribute__((noreturn)) void _start() {
 
     run_cmd([*common_flags, "-c", str(wm_src), "-o", str(wm_o)])
     run_cmd([
-        "x86_64-linux-gnu-ld", "--gc-sections", "-T", "programy/menedzer_okien/menedzer_okien_linker.ld",
+        "ld", "--gc-sections", "-T", "programy/menedzer_okien/menedzer_okien_linker.ld",
         "-nostdlib", "-no-pie",
         "--undefined=__stack_chk_guard", "--undefined=__stack_chk_fail",
         str(wm_o), "bursztyn_gui.o", "-o", str(wm_elf),
     ])
-    run_cmd(["x86_64-linux-gnu-objcopy", "-O", "binary", str(wm_elf), str(wm_bin)])
+    run_cmd(["objcopy", "-O", "binary", str(wm_elf), str(wm_bin)])
     # Jadro oczekuje blobow SKOMPRESOWANYCH (symbole _binary_*_bin_bz_*), jak w produkcyjnym Makefile.
     run_cmd(["python3", str(ROOT / "narzedzia" / "kompresuj_blob.py"), str(BWS_DIR / "menedzer_okien.bin"), str(BWS_DIR / "menedzer_okien.bin.bz")])
     run_cmd(
-        ["x86_64-linux-gnu-ld", "-r", "-b", "binary", "menedzer_okien.bin.bz", "-o", "menedzer_okien_blob.o"],
+        ["ld", "-r", "-b", "binary", "menedzer_okien.bin.bz", "-o", "menedzer_okien_blob.o"],
         cwd=BWS_DIR,
     )
 
@@ -298,16 +298,16 @@ extern "C" __attribute__((noreturn)) void _start() {
 
     run_cmd([*common_flags, "-c", str(abuse_src), "-o", str(ab_o)])
     run_cmd([
-        "x86_64-linux-gnu-ld", "--gc-sections", "-T", "programy/test/test_linker.ld",
+        "ld", "--gc-sections", "-T", "programy/test/test_linker.ld",
         "-nostdlib", "-no-pie",
         "--undefined=__stack_chk_guard", "--undefined=__stack_chk_fail",
         str(ab_o), "bursztyn_gui.o", "-o", str(ab_elf),
     ])
-    run_cmd(["x86_64-linux-gnu-objcopy", "-O", "binary", str(ab_elf), str(ab_bin)])
+    run_cmd(["objcopy", "-O", "binary", str(ab_elf), str(ab_bin)])
     # Jadro oczekuje blobow SKOMPRESOWANYCH (symbole _binary_*_bin_bz_*), jak w produkcyjnym Makefile.
     run_cmd(["python3", str(ROOT / "narzedzia" / "kompresuj_blob.py"), str(BWS_DIR / "test.bin"), str(BWS_DIR / "test.bin.bz")])
     run_cmd(
-        ["x86_64-linux-gnu-ld", "-r", "-b", "binary", "test.bin.bz", "-o", "test_blob.o"],
+        ["ld", "-r", "-b", "binary", "test.bin.bz", "-o", "test_blob.o"],
         cwd=BWS_DIR,
     )
 
@@ -324,13 +324,13 @@ extern "C" __attribute__((noreturn)) void _start() {
             objs.append(o)
 
     run_cmd([
-        "x86_64-linux-gnu-g++-13",
+        "g++",
         "-T", "jadro/arch/linker.ld", "-nostdlib", "-no-pie", "-static",
         "-Wl,-z,noexecstack", "-Wl,-z,max-page-size=0x1000", "-Wl,--build-id=none",
         "-o", str(kernel_elf),
         *objs, "-lgcc",
     ])
-    run_cmd(["x86_64-linux-gnu-strip", "--strip-debug", "--strip-unneeded", str(kernel_elf)])
+    run_cmd(["strip", "--strip-debug", "--strip-unneeded", str(kernel_elf)])
 
     iso_out = BWS_DIR / "bws_abuse_test.iso"
     z_drzewa(iso_out, ROOT / "isodir", parametry="", jadro=kernel_elf, pomin={"tapety.pak"})

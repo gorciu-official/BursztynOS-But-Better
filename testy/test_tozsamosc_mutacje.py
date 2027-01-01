@@ -6,7 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]
 resource.setrlimit(resource.RLIMIT_CORE,(0,0))
 subprocess.run(['make','test-tozsamosc-obrazu-host','test-package-signature-host'],cwd=ROOT,check=True,capture_output=True,timeout=180)
 recipe=subprocess.check_output(['make','-n','test-tozsamosc-obrazu-host'],cwd=ROOT,text=True)
-base=next(shlex.split(line) for line in recipe.splitlines() if line.startswith('g++-13 '))
+base=next(shlex.split(line) for line in recipe.splitlines() if line.startswith('g++ '))
 mutations=[
  ('caller rights','jadro/bws/syscalls.cpp','if(!Tarcza::uprawniony(p.uprawnienia,p.poziom_zaufania))return BRAK_UPRAWNIEN;','if(false)return BRAK_UPRAWNIEN;'),
  ('complete output range','jadro/bws/syscalls.cpp','!czy_bezpieczny_zakres_uzytkownika_do_zapisu(reinterpret_cast<void*>(ptr),sizeof(Inspekcja))','!czy_bezpieczny_zakres_uzytkownika_do_zapisu(reinterpret_cast<void*>(ptr),8)'),
@@ -48,7 +48,7 @@ for name,path,old,new in [
   p=d/Path(path).name;source=p.read_text();assert old in source;p.write_text(source.replace(old,new,1))
   source=(ROOT/'testy/test_podpis_paczki_host.cpp').read_text().replace('../jadro/fs/podpis_paczki.cpp',str(d/'podpis_paczki.cpp'))
   (d/'test.cpp').write_text(source)
-  cmd=['g++-13','-std=c++17','-O1','-g','-fno-pie','-no-pie','-fsanitize=address,undefined','-I'+td,'-I.signature-test',*inc,'-DMBEDTLS_CONFIG_FILE="podpis_host_config.h"','-Ibiblioteki/mbedtls/include',str(d/'test.cpp'),*[str(p) for p in (ROOT/'.signature-test').glob('*-host.o')],'-Wl,--gc-sections','-o',str(d/'test')]
+  cmd=['g++','-std=c++17','-O1','-g','-fno-pie','-no-pie','-fsanitize=address,undefined','-I'+td,'-I.signature-test',*inc,'-DMBEDTLS_CONFIG_FILE="podpis_host_config.h"','-Ibiblioteki/mbedtls/include',str(d/'test.cpp'),*[str(p) for p in (ROOT/'.signature-test').glob('*-host.o')],'-Wl,--gc-sections','-o',str(d/'test')]
   subprocess.run(cmd,cwd=ROOT,check=True,capture_output=True,timeout=90)
   r=subprocess.run([d/'test','test_dzwieku.bin','.signature-test/test.podpis'],cwd=ROOT,capture_output=True,timeout=30)
   assert r.returncode!=0 and b'Assertion' in r.stderr,(name,r.returncode,r.stderr)

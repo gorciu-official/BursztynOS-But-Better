@@ -39,7 +39,7 @@ POLA_LICZBOWE = {('WspolnaObslugaPrzerwan', 'mov', '0x78(%rdi),%rbp'), ('Wspolna
 
 
 def nm(elf):
-    w = subprocess.run(['x86_64-linux-gnu-nm', '-S', '-C', elf], capture_output=True, text=True, check=True).stdout
+    w = subprocess.run(['nm', '-S', '-C', elf], capture_output=True, text=True, check=True).stdout
     sym = []
     for l in w.splitlines():
         p = l.split(None, 3)
@@ -49,7 +49,7 @@ def nm(elf):
 
 
 def deasembluj(elf, od, do):
-    out = subprocess.run(['x86_64-linux-gnu-objdump', '-d', '--no-show-raw-insn', f'--start-address={od:#x}',
+    out = subprocess.run(['objdump', '-d', '--no-show-raw-insn', f'--start-address={od:#x}',
                           f'--stop-address={do:#x}', elf], capture_output=True, text=True, check=True).stdout
     w = []
     for l in out.splitlines():
@@ -117,7 +117,7 @@ def cele(ins, reg, symbole_adr, glebokosc=0, funkcja=''):
 
 
 def skan_danych(elf, adresy):
-    out = subprocess.run(['x86_64-linux-gnu-readelf', '-S', '-W', elf], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(['readelf', '-S', '-W', elf], capture_output=True, text=True, check=True).stdout
     traf = {}
     dane = open(elf, 'rb').read()
     for l in out.splitlines():

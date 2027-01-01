@@ -29,7 +29,7 @@ for node in ast.walk(tree):
         texts[node.func.value.id]=node.args[0].value
 texts['abuse_src']=texts['abuse_src'].replace('#include <stddef.h>','#include <stddef.h>\n#include "jadro/bws/bws_nowoczesne.h"')
 prefix=texts['abuse_src'].rsplit('extern "C" __attribute__((noreturn)) void _start() {',1)[0]
-flags=['x86_64-linux-gnu-g++-13','-std=gnu++17','-O2','-ffreestanding','-fno-asynchronous-unwind-tables','-fno-unwind-tables','-mcmodel=large','-mno-red-zone','-mno-mmx','-mno-sse','-mno-sse2','-fstack-protector-strong','-mstack-protector-guard=global','-fcf-protection=none','-fno-pic','-fno-pie','-ffunction-sections','-fdata-sections','-fno-exceptions','-fno-rtti','-fno-threadsafe-statics','-I.','-Ijadro/bws','-Ijadro/gui','-Ijadro/fs','-Ijadro/arch','-Ijadro/mm','-Ijadro/siec','-Ijadro/diag','-Ijadro/rdzen']
+flags=['g++','-std=gnu++17','-O2','-ffreestanding','-fno-asynchronous-unwind-tables','-fno-unwind-tables','-mcmodel=large','-mno-red-zone','-mno-mmx','-mno-sse','-mno-sse2','-fstack-protector-strong','-mstack-protector-guard=global','-fcf-protection=none','-fno-pic','-fno-pie','-ffunction-sections','-fdata-sections','-fno-exceptions','-fno-rtti','-fno-threadsafe-statics','-I.','-Ijadro/bws','-Ijadro/gui','-Ijadro/fs','-Ijadro/arch','-Ijadro/mm','-Ijadro/siec','-Ijadro/diag','-Ijadro/rdzen']
 parent=r'''
 extern "C" __attribute__((noreturn)) void _start(){
     CHECK_BWS(bws_wywolaj(BWS_SOCKET_CREATE,1,0,0,0)==0,"Rodzic ma nieoczekiwane prawo sieci");
@@ -139,10 +139,10 @@ def build(name,source,linker):
     src=OUT/(name+'.cpp');src.write_text(source)
     obj=OUT/(name+'.o');elf=OUT/(name+'.elf');binary=OUT/(name+'.bin')
     run_cmd([*flags,'-c',str(src),'-o',str(obj)])
-    run_cmd(['x86_64-linux-gnu-ld','--gc-sections','-T',linker,'-nostdlib','-no-pie','--undefined=__stack_chk_guard','--undefined=__stack_chk_fail',str(obj),'bursztyn_gui.o','-o',str(elf)])
-    run_cmd(['x86_64-linux-gnu-objcopy','-O','binary',str(elf),str(binary)])
+    run_cmd(['ld','--gc-sections','-T',linker,'-nostdlib','-no-pie','--undefined=__stack_chk_guard','--undefined=__stack_chk_fail',str(obj),'bursztyn_gui.o','-o',str(elf)])
+    run_cmd(['objcopy','-O','binary',str(elf),str(binary)])
     run_cmd(['python3','narzedzia/kompresuj_blob.py',str(binary),str(binary)+'.bz'])
-    run_cmd(['x86_64-linux-gnu-ld','-r','-b','binary',name+'.bin.bz','-o',name+'_blob.o'],cwd=OUT)
+    run_cmd(['ld','-r','-b','binary',name+'.bin.bz','-o',name+'_blob.o'],cwd=OUT)
     return str(OUT/(name+'_blob.o'))
 replacements={'menedzer_okien_blob.o':build('menedzer_okien',wm,'programy/menedzer_okien/menedzer_okien_linker.ld'),
 'test_blob.o':build('test',prefix+parent,'programy/test/test_linker.ld'),
@@ -178,7 +178,7 @@ run_cmd([*flags,'-DRESTRICT_TEST='+('1' if restricted else '0'),'-DRUNTIME_TEST=
 objs=get_make_objs()
 if 'fpu_probe_blob.o' not in objs:objs.append('fpu_probe_blob.o')
 kernel=OUT/'kernel.bin'
-run_cmd(['x86_64-linux-gnu-g++-13','-T','jadro/arch/linker.ld','-nostdlib','-no-pie','-static','-Wl,-z,noexecstack','-Wl,-z,max-page-size=0x1000','-Wl,--build-id=none','-o',str(kernel),*[replacements.get(o,o) for o in objs],str(OUT/'fixture.o'),'-Wl,--wrap=_ZN9PzbDomeny11inicjalizujEimh','-lgcc'])
+run_cmd(['g++','-T','jadro/arch/linker.ld','-nostdlib','-no-pie','-static','-Wl,-z,noexecstack','-Wl,-z,max-page-size=0x1000','-Wl,--build-id=none','-o',str(kernel),*[replacements.get(o,o) for o in objs],str(OUT/'fixture.o'),'-Wl,--wrap=_ZN9PzbDomeny11inicjalizujEimh','-lgcc'])
 iso_dir=OUT/'iso'
 shutil.copytree(ROOT/'isodir',iso_dir,dirs_exist_ok=True)
 shutil.copyfile(kernel,iso_dir/'boot/system_operacyjny.bin')

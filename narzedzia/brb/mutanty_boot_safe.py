@@ -4,11 +4,11 @@
 Kazdy mutant oslabia JEDNA wlasnosc w kodzie PRODUKCYJNYM (hhdm_kontrakt.h, vmm_inicjalizacja.h, pmm.cpp, vmm.cpp,
 kernel.cpp, linker.ld, generator granicy, Makefile). Mutant jest stosowany w lustrzanej kopii zrodel (repo nietkniete).
 Wyrocznie (wszystkie, ktore dotycza pliku):
-  H  test_6s5a_boot_safe_host.cpp (g++-13, ASan/UBSan, --szybko)      - naglowki kontraktu
-  P  test_r1a_pamiec_host.cpp + pmm.cpp (g++-13, ASan/UBSan)           - produkcyjny PMM (sekcja J)
+  H  test_6s5a_boot_safe_host.cpp (g++, ASan/UBSan, --szybko)      - naglowki kontraktu
+  P  test_r1a_pamiec_host.cpp + pmm.cpp (g++, ASan/UBSan)           - produkcyjny PMM (sekcja J)
   G  test_6s5a_boot_safe_granica.py (GNU ld + linker.ld + Makefile)    - H2
   S  test_6s5a_boot_safe_struktura.py                                  - integracja vmm.cpp / kernel.cpp
-  K  skladnia jadra (x86_64-linux-gnu-g++-13 -fsyntax-only)            - tylko klasyfikacja NIEWAZNY (nie wykrycie)
+  K  skladnia jadra (g++ -fsyntax-only)            - tylko klasyfikacja NIEWAZNY (nie wykrycie)
 Klasyfikacja (wylacznie wyrocznia z kodem asercji liczy sie jako wykrycie):
   ZABITY            - co najmniej jedna wyrocznia zakonczona kodem 1 (asercja testu),
   ZABITY-SANITYZER  - wykrycie przez ASan/UBSan (kod 86/87) - wykrycie przez wyrocznie, raportowane osobno,
@@ -239,13 +239,13 @@ def wyrocznia(w, L, rob):
     """Zwraca (wynik, ogon): PASS / ASERCJA / SANITYZER / KOMPILACJA / TIMEOUT / INFRA."""
     if w == 'H':
         b = rob / 't-h'
-        kod, o = uruchom(['g++-13', *BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_host.cpp', '-o', str(b)], L)
+        kod, o = uruchom(['g++', *BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = uruchom([str(b), '--szybko'], L, SAN_ENV)
     elif w == 'P':
         b = rob / 't-p'
-        kod, o = uruchom(['g++-13', *BF, *HI, '-DBURSZTYN_PMM_HOST_TEST', 'testy/test_r1a_pamiec_host.cpp', 'jadro/mm/pmm.cpp',
+        kod, o = uruchom(['g++', *BF, *HI, '-DBURSZTYN_PMM_HOST_TEST', 'testy/test_r1a_pamiec_host.cpp', 'jadro/mm/pmm.cpp',
                           '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
@@ -257,7 +257,7 @@ def wyrocznia(w, L, rob):
     elif w == 'K':
         fl = (KORZEN / '.brb-build/6s5a-shm/kernel_cxxflags.txt').read_text().split()
         for f in (VM, KR):
-            kod, o = uruchom(['x86_64-linux-gnu-g++-13', *fl, '-Os', '-fsyntax-only', f], L)
+            kod, o = uruchom(['g++', *fl, '-Os', '-fsyntax-only', f], L)
             if kod != 0:
                 return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         return 'PASS', ''

@@ -36,7 +36,7 @@ REJ = r'%(r[a-z0-9]+|e[a-z]+)'
 
 def sekcje_danych(elf):
     out = []
-    for l in subprocess.run(['x86_64-linux-gnu-readelf', '-SW', elf], capture_output=True, text=True, check=True).stdout.splitlines():
+    for l in subprocess.run(['readelf', '-SW', elf], capture_output=True, text=True, check=True).stdout.splitlines():
         m = re.match(r'\s*\[\s*\d+\]\s+(\S+)\s+PROGBITS\s+([0-9a-f]+)\s+([0-9a-f]+)\s+([0-9a-f]+)\s+\S+\s+(\S*)', l)
         if m and 'X' not in m[5] and 'A' in m[5]:
             out.append((m[1], int(m[2], 16), int(m[3], 16), int(m[4], 16)))
@@ -47,7 +47,7 @@ def main():
     elf, graf, wyj = sys.argv[1], sys.argv[2], sys.argv[3]
     g = json.load(open(graf))
     osiag = set(g['osiagalne'])
-    d = subprocess.run(['x86_64-linux-gnu-objdump', '-d', '-C', '--no-show-raw-insn', elf], capture_output=True, text=True,
+    d = subprocess.run(['objdump', '-d', '-C', '--no-show-raw-insn', elf], capture_output=True, text=True,
                        check=True).stdout
     funkcje, instr, biezaca, po_adresie = {}, {}, None, {}
     for l in d.splitlines():
@@ -64,7 +64,7 @@ def main():
     kolejne = sorted(po_adresie)
     koniec = {a: (kolejne[i + 1] if i + 1 < len(kolejne) else a + 1) for i, a in enumerate(kolejne)}
     syms = {}
-    for l in subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout.splitlines():
+    for l in subprocess.run(['nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout.splitlines():
         p = l.split(None, 3)
         if len(p) == 4 and p[2] in 'bBdDrRvV':
             syms[int(p[0], 16)] = (int(p[1], 16), p[3])

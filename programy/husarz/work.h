@@ -9,20 +9,19 @@ void operator delete(void*) noexcept;
 namespace std {
 template<class R, class... Args> struct coroutine_traits { using promise_type=typename R::promise_type; };
 template<class P=void> struct coroutine_handle;
-template<> struct coroutine_handle<void> {
-    void *p{};
-    static coroutine_handle from_address(void *p) { return {p}; }
-    void *address() const {return p;}
-    void resume() const {__builtin_coro_resume(p);}
-    void destroy() const {__builtin_coro_destroy(p);}
-    bool done() const {return !p || __builtin_coro_done(p);}
-    explicit operator bool() const {return p;}
-};
 template<class P> struct coroutine_handle : coroutine_handle<void> {
-    static coroutine_handle from_promise(P &v) {return {{__builtin_coro_promise(&v,alignof(P),true)}};}
-    P &promise() const {return *static_cast<P*>(__builtin_coro_promise(this->p,alignof(P),false));}
+    static coroutine_handle from_address(void *addr) noexcept {
+        coroutine_handle h;
+        h.p = addr;
+        return h;
+    }
+    static coroutine_handle from_promise(P &v) {
+        return from_address(__builtin_coro_promise(&v, alignof(P), true));
+    }
+    P &promise() const {
+        return *static_cast<P*>(__builtin_coro_promise(this->p, alignof(P), false));
+    }
 };
-}
 namespace Husarz {
 struct WorkDriver;
 inline WorkDriver *running_work{};

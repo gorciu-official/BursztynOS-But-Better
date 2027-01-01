@@ -20,12 +20,12 @@ from symbolicate_bur_v2_crash import symbolicate_line
 def main():
     out = ROOT / '.aslr-test/guest'
     out.mkdir(parents=True, exist_ok=True)
-    flags = ['x86_64-linux-gnu-g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs', '-Ijadro/arch', '-std=c++17', '-O2', '-g', '-ffreestanding',
+    flags = ['g++', '-I.', '-Ijadro/bws', '-Ijadro/gui', '-Ijadro/mm', '-Ijadro/rdzen', '-Ijadro/fs', '-Ijadro/arch', '-std=c++17', '-O2', '-g', '-ffreestanding',
              '-mno-red-zone', '-fno-exceptions', '-fno-rtti', '-fno-asynchronous-unwind-tables',
              '-fno-unwind-tables', '-fstack-protector-strong', '-mstack-protector-guard=global']
     run_cmd([*flags, '-fPIE', '-fvisibility=hidden', '-c', 'narzedzia/bur_v2_probe.cpp',
              '-o', str(out/'probe.o')])
-    run_cmd(['x86_64-linux-gnu-ld', '-shared', '-Bsymbolic', '--no-undefined', '-z', 'text',
+    run_cmd(['ld', '-shared', '-Bsymbolic', '--no-undefined', '-z', 'text',
              '--gc-sections', '-T', 'bur_v2_linker.ld', str(out/'probe.o'), '-o', str(out/'probe.elf')])
     run_cmd(['python3', 'narzedzia/elftoburv2.py', str(out/'probe.elf'), str(out/'test.bin')])
     # Legacy WM launch ABI, running simultaneously with v2 children.
@@ -54,7 +54,7 @@ def main():
 '''
     (out/'launcher.cpp').write_text(source)
     run_cmd([*flags, '-mcmodel=large', '-fno-pie', '-c', str(out/'launcher.cpp'), '-o', str(out/'launcher.o')])
-    run_cmd(['x86_64-linux-gnu-ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld',
+    run_cmd(['ld', '--gc-sections', '-T', 'programy/menedzer_okien/menedzer_okien_linker.ld',
              '-nostdlib', '-no-pie', '--undefined=__stack_chk_guard', '--undefined=__stack_chk_fail',
              str(out/'launcher.o'), 'bursztyn_gui.o', '-o', str(out/'launcher.elf')])
     run_cmd(['objcopy', '-O', 'binary', str(out/'launcher.elf'), str(out/'menedzer_okien.bin')])
@@ -65,7 +65,7 @@ def main():
         run_cmd(['ld','-r','-b','binary',app+'.bin.bz','-o',app+'_blob.o'], cwd=out)
     objects = [str(out/o) if o in ('test_blob.o','menedzer_okien_blob.o','fpu_probe_blob.o') else o
                for o in get_make_objs()]
-    run_cmd(['x86_64-linux-gnu-g++','-T','jadro/arch/linker.ld','-Wl,-L,.granica-obrazu','-nostdlib','-no-pie','-static',
+    run_cmd(['g++','-T','jadro/arch/linker.ld','-Wl,-L,.granica-obrazu','-nostdlib','-no-pie','-static',
              '-Wl,-z,noexecstack','-Wl,-z,max-page-size=0x1000','-Wl,--build-id=none',
              '-o',str(out/'kernel.elf'),*objects,'-lgcc'])
     run_cmd(['objcopy','--strip-all',str(out/'kernel.elf'),str(out/'system_operacyjny.bin')])

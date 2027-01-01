@@ -216,7 +216,7 @@ def _main():
     wynik = 1
     segmenty = []
     if a.audyt_elf:
-        out = subprocess.run(['x86_64-linux-gnu-readelf', '-lW', a.audyt_elf], capture_output=True, text=True).stdout
+        out = subprocess.run(['readelf', '-lW', a.audyt_elf], capture_output=True, text=True).stdout
         for nr, l in enumerate(x for x in out.splitlines() if x.strip().startswith('LOAD')):
             pola = l.split()
             va, memsz, flg = int(pola[2], 16), int(pola[5], 16), ''.join(pola[6:-1])

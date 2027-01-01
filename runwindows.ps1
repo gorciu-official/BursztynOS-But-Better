@@ -139,7 +139,7 @@ if (-not [string]::IsNullOrWhiteSpace($Mode) -and ($Bpr -or $BprDev -or $bprOnly
     exit 2
 }
 if ($BprDev) {
-    Write-Host "BLAD: tryb deweloperski i budowa ISO wymagają Linuksa (GCC/G++ 13, KVM, systemd): ./rununix_virtio_latest.sh --bpr-dev" -ForegroundColor Red
+    Write-Host "BLAD: tryb deweloperski i budowa ISO wymagają Linuksa (GCC/G++, KVM, systemd): ./rununix_virtio_latest.sh --bpr-dev" -ForegroundColor Red
     Write-Host "Na Windows uruchom gotowy obraz: .\runwindows.ps1 -Bpr"
     exit 1
 }

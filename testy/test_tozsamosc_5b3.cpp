@@ -1,5 +1,5 @@
 /*
- * Bursztyn OS - Stage 5B.3 integrated host security verification (GCC 13 ASan/UBSan/LSan).
+ * Bursztyn OS - Stage 5B.3 integrated host security verification (GCC ASan/UBSan/LSan).
  * Exercises the REAL:
  *   - jadro/fs/tozsamosc_produktu.cpp (BSTAID01 v1 parser/verifier/resolver)
  *   - jadro/fs/tozsamosc_loader.h     (detached .tozsamosc discovery & 2561 B private buffer)
@@ -477,7 +477,7 @@ int main(int argc, char** argv) {
         /* 7. Benchmarks: 100 warm-up + 1000 samples (BWS 117 v1, v2, loader detached missing & authenticated). */
         tabela.zapisz_v2(2, 77, img_v2, auth_role_prod);
 #ifndef BENCH_ENV_LABEL
-#define BENCH_ENV_LABEL "host GCC13 -O1 ASan/UBSan/LSan, not guest or hardware"
+#define BENCH_ENV_LABEL "host GCC -O1 ASan/UBSan/LSan, not guest or hardware"
 #endif
 #ifndef BENCH_OUT_NAME
 #define BENCH_OUT_NAME "benchmark-5b3.json"

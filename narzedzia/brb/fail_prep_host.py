@@ -7,7 +7,7 @@ Podkomendy:
   wykonaj --kopia DIR --scenariusz S --obj DIR --wynik W.json [--cache DIR]
         (wewnatrz chronionego uruchamiacza) kompilacja jednostek SEKWENCYJNIE, linkowanie, skan instrukcji
         uprzywilejowanych, wykonanie testu (ASan/UBSan). Flagi i zrodla z receptur Makefile KOPII (make -n), kompilator
-        g++-13; zamiana wylacznie pliku testu na testy/test_6s5a_fail_prep_host.cpp (-DFP_SCEN=...).
+        g++; zamiana wylacznie pliku testu na testy/test_6s5a_fail_prep_host.cpp (-DFP_SCEN=...).
   uruchom --katalog KAT --scenariusz S --kopia DIR [--limit S] [--cache DIR]
         `wykonaj` jako jedno obciazenie uruchamiacza (MemoryHigh 768M, MemoryMax 1G, MemorySwapMax 0). KAT nie moze
         istniec. Wynik: KAT/wynik.json.
@@ -30,7 +30,7 @@ SKAN = KORZEN / 'narzedzia/skan_instrukcji_uprzywilejowanych.py'
 LATKA = KORZEN / 'narzedzia/fixtures/diag6s5a_f/zastosuj_latke_f.py'
 TEST = KORZEN / 'testy/test_6s5a_fail_prep_host.cpp'
 BAZA = 'e03037ec4b149407595ab72b2c0d502b79a3d5b9'
-KOMPILATOR = 'g++-13'
+KOMPILATOR = 'g++'
 SCEN = {'FH1': (1, 'test-6s5a-boot-safe-host', 'testy/test_6s5a_boot_safe_host.cpp'),
         'FH4': (4, 'test-r1a-pamiec-host', 'testy/test_r1a_pamiec_host.cpp'),
         'FDMA': (7, 'test-virtio-pci', 'testy/test_virtio_pci.cpp')}

@@ -34,7 +34,7 @@ UJSCIA = [r'mapuj_strone_wewnetrznie', r'^ZwolnijRamke', r'^ZaalokujRamke', r'^Z
 
 def main():
     elf, wyj = sys.argv[1], sys.argv[2]
-    d = subprocess.run(['x86_64-linux-gnu-objdump', '-d', '-C', '--no-show-raw-insn', elf], capture_output=True, text=True,
+    d = subprocess.run(['objdump', '-d', '-C', '--no-show-raw-insn', elf], capture_output=True, text=True,
                        check=True).stdout
     funkcje, krawedzie, posrednie, imm = {}, {}, {}, {}
     # adres -> nazwa ze WSZYSTKICH naglowkow: statyczne funkcje o tej samej nazwie w roznych jednostkach (np.

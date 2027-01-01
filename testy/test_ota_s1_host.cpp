@@ -1,5 +1,5 @@
 /*
- * Bursztyn OS - OTA-S1 host security verification (GCC 13 ASan/UBSan/LSan).
+ * Bursztyn OS - OTA-S1 host security verification (GCC ASan/UBSan/LSan).
  * Compiles and links against the REAL jadro/aktualizacja/aktualizacja.cpp
  * and vendored Mbed TLS 2.28.8 with controlled in-memory PSF/ESP/boot-state fixtures.
  */

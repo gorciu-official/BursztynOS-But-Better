@@ -7,12 +7,12 @@ niezwolniony ignorowany przez scheduler, wynik nieznany traktowany jako anomalia
 Silnik (lustro, uruchom, klasyfikacja) z mutanty_boot_safe.py; repozytorium nietkniete. Kampanie historyczne
 (mutanty_boot_safe_r.py - wiazana ze zrodlami R) NIE sa powtarzane.
 Wyrocznie:
-  Q  testy/test_6s5a_boot_safe_r2_host.cpp (g++-13, ASan/UBSan) - wlasnosc_ramek.h, bufory_grafiki.cpp, stos_jadra.cpp,
+  Q  testy/test_6s5a_boot_safe_r2_host.cpp (g++, ASan/UBSan) - wlasnosc_ramek.h, bufory_grafiki.cpp, stos_jadra.cpp,
                                                                   sprzatanie_procesu.h, ramki_kodu.h, dma.cpp
-  C  testy/test_6s4_cykl_shm_host.cpp (g++-13, ASan/UBSan)      - SHM, zniszczenie przestrzeni, scheduler (F1/F2)
+  C  testy/test_6s4_cykl_shm_host.cpp (g++, ASan/UBSan)      - SHM, zniszczenie przestrzeni, scheduler (F1/F2)
   T  testy/test_6s5a_boot_safe_r_struktura.py                   - integracja R (sterowniki)
   U  testy/test_6s5a_boot_safe_r2_struktura.py                  - integracja R2 (vmm.cpp, scheduler.cpp, flagi)
-  K  skladnia jadra (x86_64-linux-gnu-g++-13 -fsyntax-only)     - tylko klasyfikacja NIEWAZNY
+  K  skladnia jadra (g++ -fsyntax-only)     - tylko klasyfikacja NIEWAZNY
 Klasyfikacja jak w mutanty_boot_safe.py: blad kompilacji, TIMEOUT i blad infrastruktury NIE sa wykryciem.
 Uzycie: mutanty_boot_safe_r2.py KATALOG_WYJSCIA [--tylko ID,...]
 """
@@ -126,14 +126,14 @@ def wyrocznia(w, L, rob):
     if w == 'Q':
         b = rob / 't-q'
         fl = [*MB.BF, '-Wno-shadow']   # produkcyjny stos_jadra.cpp: globalny i lokalny stack_top (jadro bez -Wshadow)
-        kod, o = MB.uruchom(['g++-13', *fl, *HI, 'testy/test_6s5a_boot_safe_r2_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *fl, *HI, 'testy/test_6s5a_boot_safe_r2_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
     elif w == 'C':
         b = rob / 't-c'
         fl = [f for f in MB.BF if f not in ('-Wpedantic', '-Werror')]
-        kod, o = MB.uruchom(['g++-13', *fl, '-I.', 'testy/test_6s4_cykl_shm_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *fl, '-I.', 'testy/test_6s4_cykl_shm_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
@@ -144,7 +144,7 @@ def wyrocznia(w, L, rob):
     elif w == 'K':
         fl = (MB.KORZEN / '.brb-build/6s5a-shm/kernel_cxxflags.txt').read_text().split()
         for f in K_PLIKI:
-            kod, o = MB.uruchom(['x86_64-linux-gnu-g++-13', *fl, '-Os', '-fsyntax-only', f], L)
+            kod, o = MB.uruchom(['g++', *fl, '-Os', '-fsyntax-only', f], L)
             if kod != 0:
                 return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         return 'PASS', ''

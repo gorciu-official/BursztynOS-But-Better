@@ -68,7 +68,7 @@ def find_make() -> str:
             return path
     raise SystemExit(
         "Nie znaleziono `make` w PATH. Uruchom suite na Linuxie/WSL "
-        "(wymagany cross x86_64-linux-gnu-* + QEMU)."
+        "(wymagany cross gcc/binutils + QEMU)."
     )
 
 

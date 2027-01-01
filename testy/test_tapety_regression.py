@@ -158,8 +158,8 @@ def test_negative_scenarios() -> None:
         void helper() {}
         """)
         obj_no_start = tmp / "no_start.o"
-        subprocess.run(["x86_64-linux-gnu-gcc", "-ffreestanding", "-c", str(src_no_start), "-o", str(obj_no_start)], check=True)
-        res = subprocess.run(["x86_64-linux-gnu-ld", "--gc-sections", "-T", ld_script, str(obj_no_start), "-o", str(tmp / "out1.elf")],
+        subprocess.run(["gcc", "-ffreestanding", "-c", str(src_no_start), "-o", str(obj_no_start)], check=True)
+        res = subprocess.run(["ld", "--gc-sections", "-T", ld_script, str(obj_no_start), "-o", str(tmp / "out1.elf")],
                              capture_output=True, text=True)
         report("negative_rejects_missing_start", res.returncode != 0 and "TAPETY BUR: brak _start" in res.stderr)
 
@@ -169,8 +169,8 @@ def test_negative_scenarios() -> None:
         void _start() { while (1); }
         """)
         obj_no_header = tmp / "no_header.o"
-        subprocess.run(["x86_64-linux-gnu-gcc", "-ffreestanding", "-c", str(src_no_header), "-o", str(obj_no_header)], check=True)
-        res = subprocess.run(["x86_64-linux-gnu-ld", "--gc-sections", "-T", ld_script, str(obj_no_header), "-o", str(tmp / "out2.elf")],
+        subprocess.run(["gcc", "-ffreestanding", "-c", str(src_no_header), "-o", str(obj_no_header)], check=True)
+        res = subprocess.run(["ld", "--gc-sections", "-T", ld_script, str(obj_no_header), "-o", str(tmp / "out2.elf")],
                              capture_output=True, text=True)
         report("negative_rejects_missing_naglowek", res.returncode != 0 and "TAPETY BUR: brak naglowka" in res.stderr)
 
@@ -192,8 +192,8 @@ def test_negative_scenarios() -> None:
             .fill 310000, 1, 0x90
         """)
         obj_oversized = tmp / "oversized.o"
-        subprocess.run(["x86_64-linux-gnu-gcc", "-c", str(src_oversized), "-o", str(obj_oversized)], check=True)
-        res = subprocess.run(["x86_64-linux-gnu-ld", "--gc-sections", "-T", ld_script, str(obj_oversized), "-o", str(tmp / "out3.elf")],
+        subprocess.run(["gcc", "-c", str(src_oversized), "-o", str(obj_oversized)], check=True)
+        res = subprocess.run(["ld", "--gc-sections", "-T", ld_script, str(obj_oversized), "-o", str(tmp / "out3.elf")],
                              capture_output=True, text=True)
         report("negative_rejects_oversized_text",
                res.returncode != 0 and ("cannot move location counter backwards" in res.stderr or "TEXT przekroczyl 256 KiB" in res.stderr))

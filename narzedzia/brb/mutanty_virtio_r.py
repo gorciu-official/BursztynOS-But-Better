@@ -7,13 +7,13 @@ porzucenie deskryptora w sterowniku, restart urzadzenia terminalnego, wybor slot
 Silnik (lustro, uruchom, klasyfikacja) z mutanty_boot_safe.py; repozytorium nietkniete. Kampanie historyczne
 (mutanty_boot_safe*.py) NIE sa powtarzane.
 Wyrocznie:
-  V  test-virtio-pci (g++-13, ASan/UBSan): obiekty bazowe w lustrze, mutant = przebudowa JEDNEJ jednostki i linkowanie;
+  V  test-virtio-pci (g++, ASan/UBSan): obiekty bazowe w lustrze, mutant = przebudowa JEDNEJ jednostki i linkowanie;
      wybrane przypadki (WYBRANE), kazdy w osobnym procesie (BURSZTYN_HOST_TEST_DOKLADNIE) - budzet pamieci
   Q  testy/test_6s5a_virtio_r_host.cpp (loader + produkcyjny stos_jadra.cpp)
   R  testy/test_6s5a_boot_safe_r_host.cpp (produkcyjny dma.cpp, wynik PMM wymuszany)
   X  test-xhci-physical-mouse-host (produkcyjny xhci.cpp + enumeracja)
   S  testy/test_6s5a_virtio_r_struktura.py
-  K  skladnia jadra (x86_64-linux-gnu-g++-13 -fsyntax-only) - tylko klasyfikacja NIEWAZNY
+  K  skladnia jadra (g++ -fsyntax-only) - tylko klasyfikacja NIEWAZNY
 Klasyfikacja jak w mutanty_boot_safe.py: blad kompilacji, TIMEOUT i blad infrastruktury NIE sa wykryciem.
 Uzycie: mutanty_virtio_r.py KATALOG_WYJSCIA [--tylko ID,...]
 """
@@ -145,12 +145,12 @@ def zbuduj_v(L, rob, mut_plik=None):
             o = rob / ('mut-' + v_obj(tu))
             o.unlink(missing_ok=True)
         if not o.exists():
-            kod, out = MB.uruchom(['g++-13', *V_FL, '-c', tu, '-o', str(o)], L, limit=1800)
+            kod, out = MB.uruchom(['g++', *V_FL, '-c', tu, '-o', str(o)], L, limit=1800)
             if kod != 0:
                 return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), out
         objs.append(str(o))
     b = rob / 't-v'
-    kod, out = MB.uruchom(['g++-13', '-fsanitize=address,undefined', '-pthread', *objs, '-o', str(b)], L, limit=900)
+    kod, out = MB.uruchom(['g++', '-fsanitize=address,undefined', '-pthread', *objs, '-o', str(b)], L, limit=900)
     if kod != 0:
         return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), out
     return 'OK', ''
@@ -176,19 +176,19 @@ def wyrocznia(w, L, rob, mut_plik=None):
         return najgorszy, ogon
     if w == 'Q':
         b = rob / 't-q'
-        kod, o = MB.uruchom(['g++-13', *MB.BF, '-Wno-shadow', *HI, 'testy/test_6s5a_virtio_r_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *MB.BF, '-Wno-shadow', *HI, 'testy/test_6s5a_virtio_r_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
     elif w == 'R':
         b = rob / 't-r'
-        kod, o = MB.uruchom(['g++-13', *MB.BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_r_host.cpp', '-o', str(b)], L)
+        kod, o = MB.uruchom(['g++', *MB.BF, '-I.', '-Ijadro/mm', 'testy/test_6s5a_boot_safe_r_host.cpp', '-o', str(b)], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, MB.SAN_ENV)
     elif w == 'X':
         b = rob / 't-x'
-        kod, o = MB.uruchom(['g++-13', *X_FL, *X_SRC, '-Wl,--gc-sections', '-o', str(b)], L, limit=900)
+        kod, o = MB.uruchom(['g++', *X_FL, *X_SRC, '-Wl,--gc-sections', '-o', str(b)], L, limit=900)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         kod, o = MB.uruchom([str(b)], L, {'ASAN_OPTIONS': 'detect_leaks=1:halt_on_error=1:exitcode=86',
@@ -201,7 +201,7 @@ def wyrocznia(w, L, rob, mut_plik=None):
     elif w == 'K':
         fl = (MB.KORZEN / '.brb-build/6s5a-shm/kernel_cxxflags.txt').read_text().split()
         for f in K_PLIKI:
-            kod, o = MB.uruchom(['x86_64-linux-gnu-g++-13', *fl, '-Os', '-fsyntax-only', f], L)
+            kod, o = MB.uruchom(['g++', *fl, '-Os', '-fsyntax-only', f], L)
             if kod != 0:
                 return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         return 'PASS', ''

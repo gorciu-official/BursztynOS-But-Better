@@ -4,10 +4,10 @@
 Kazdy mutant przywraca JEDEN defekt w kodzie PRODUKCYJNYM sterowniki/virtio/virtio_gpu.cpp. Silnik (lustro, uruchom,
 klasyfikacja) z mutanty_boot_safe.py, budowa test-virtio-pci z mutanty_virtio_r.py; repozytorium nietkniete.
 Wyrocznie:
-  V  test-virtio-pci (g++-13, ASan/UBSan): obiekty bazowe w lustrze, mutant = przebudowa virtio_gpu.cpp i linkowanie;
+  V  test-virtio-pci (g++, ASan/UBSan): obiekty bazowe w lustrze, mutant = przebudowa virtio_gpu.cpp i linkowanie;
      przypadki test_gpu_safe_* oraz regresja GPU (WYBRANE), kazdy w osobnym procesie (BURSZTYN_HOST_TEST_DOKLADNIE).
      Wykrycie behawioralne: asercja przypadku albo naruszenie niezaleznej wyroczni urzadzenia (gpu_wyrocznia_backingu.h).
-  K  skladnia jadra (x86_64-linux-gnu-g++-13 -fsyntax-only) - tylko klasyfikacja NIEWAZNY
+  K  skladnia jadra (g++ -fsyntax-only) - tylko klasyfikacja NIEWAZNY
 Blad kompilacji, TIMEOUT i blad infrastruktury NIE sa wykryciem.
 Uzycie: mutanty_gpu_safe.py KATALOG_WYJSCIA [--tylko ID,...]
 """
@@ -93,7 +93,7 @@ def wyrocznia(w, L, rob, mut_plik=None):
         return najgorszy, ogon
     if w == 'K':
         fl = (MB.KORZEN / '.brb-build/6s5a-shm/kernel_cxxflags.txt').read_text().split()
-        kod, o = MB.uruchom(['x86_64-linux-gnu-g++-13', *fl, '-Os', '-fsyntax-only', GP], L)
+        kod, o = MB.uruchom(['g++', *fl, '-Os', '-fsyntax-only', GP], L)
         if kod != 0:
             return ('TIMEOUT' if kod == 'TIMEOUT' else 'KOMPILACJA'), o
         return 'PASS', ''

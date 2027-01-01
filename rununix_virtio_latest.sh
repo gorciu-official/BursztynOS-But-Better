@@ -1782,7 +1782,7 @@ bpr_make() {
         return 2
     fi
     if [[ "$HOST_NAME" != "Linux" ]]; then
-        show_error "Budowa i tryb deweloperski BPR wymagają Linuksa (GCC/G++ 13, KVM, systemd)."
+        show_error "Budowa i tryb deweloperski BPR wymagają Linuksa (GCC/G++, KVM, systemd)."
         echo "Na tym hoście uruchom gotowe ISO: ./rununix_virtio_latest.sh --bpr" >&2
         return 1
     fi

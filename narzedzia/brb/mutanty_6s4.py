@@ -2,7 +2,7 @@
 """Faza 6-S.4 (F6): kampania mutacji testu hosta cyklu zycia SHM i sprzatania odroczonego.
 
 Kazdy mutant to zestaw podmian tekstu (kazda: dokladnie jedno wystapienie) w KOPII zrodel w katalogu roboczym poza
-drzewem repozytorium; drzewo robocze nie jest modyfikowane (sumy SHA-256 przed i po). Kompilacja: g++-13 z ASan/UBSan.
+drzewem repozytorium; drzewo robocze nie jest modyfikowane (sumy SHA-256 przed i po). Kompilacja: g++ z ASan/UBSan.
 Wynik:
   WYKRYTY_ASERCJA   - test zakonczony kodem 1 z liniami FAIL (znaczaca asercja / wyrocznia tablic i PMM),
   WYKRYTY_SANITIZER - ASan/UBSan,
@@ -26,7 +26,7 @@ I = 'jadro/bws/shm_obiekty.inc'
 S = 'jadro/bws/sprzatanie_procesu.h'
 V = 'jadro/mm/vmm_odmapowanie_shm.h'
 ZRODLA = [I, S, V, 'testy/test_6s4_cykl_shm_host.cpp', 'jadro/rdzen/diag6s4_wyrocznia.h']
-KOMPILATOR = 'g++-13'
+KOMPILATOR = 'g++'
 FLAGI = ['-std=c++17', '-O1', '-g', '-Wall', '-Wextra', '-Wshadow', '-fsanitize=address,undefined',
          '-fno-sanitize-recover=all', '-fno-omit-frame-pointer', '-I.']
 

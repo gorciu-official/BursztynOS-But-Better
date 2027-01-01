@@ -34,8 +34,8 @@ flags=['-std=c99','-O1','-g','-fsanitize=address,undefined','-fno-pie','-fno-omi
 objects=[]
 for name in ['rsa','rsa_internal','bignum','sha256','md','oid','platform_util','constant_time']:
  obj=out/(name+'-host.o');objects.append(obj)
- run([os.environ.get('HOST_CC','gcc-13'),*flags,'-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj])
-run([os.environ.get('HOST_CXX','g++-13'), '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
+ run([os.environ.get('HOST_CC','gcc'),*flags,'-c','biblioteki/mbedtls/library/'+name+'.c','-o',obj])
+run([os.environ.get('HOST_CXX','g++'), '-std=c++17', '-O1', '-g', '-fsanitize=address,undefined',
      '-fno-pie', '-no-pie', '-I.signature-test', *shlex.split(includes),
      '-DMBEDTLS_CONFIG_FILE="podpis_host_config.h"','-Ibiblioteki/mbedtls/include',
      'testy/test_podpis_paczki_host.cpp',*objects,'-Wl,--gc-sections','-o',out/'test-signature'])

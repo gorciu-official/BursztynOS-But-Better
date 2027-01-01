@@ -100,7 +100,7 @@ def main():
     finally:
         negative.unlink()
     run(["python3", "testy/test_dzwieku_packaging.py"])
-    flags = [os.environ.get("HOST_CXX","g++-13"), "-std=c++17", "-O1", "-g", "-Wall", "-Wextra", "-Wpedantic",
+    flags = [os.environ.get("HOST_CXX","g++"), "-std=c++17", "-O1", "-g", "-Wall", "-Wextra", "-Wpedantic",
              "-fno-omit-frame-pointer", "-fno-pie", "-no-pie", "-ffunction-sections", "-fdata-sections",
              "-fsanitize=address,undefined", "-Wl,--gc-sections",
              "-I.", "-Ijadro/arch", "-Ijadro/mm", "-Ijadro/fs", "-Ijadro/bws", "-Ijadro/gui",
@@ -119,7 +119,7 @@ def main():
     sha_objects=[]
     for module in ['sha256','platform_util']:
         obj=OUT/(module+'-identity.o');sha_objects.append(obj)
-        run([os.environ.get('HOST_CC','gcc-13'),*sha_flags,'-c',
+        run([os.environ.get('HOST_CC','gcc'),*sha_flags,'-c',
              'biblioteki/mbedtls/library/'+module+'.c','-o',obj])
     flags += ['-Ibiblioteki/mbedtls/include','-I'+str(OUT),'-DMBEDTLS_CONFIG_FILE="sha-config.h"']
     for trace in (0, 1):

@@ -6,7 +6,7 @@
 // klonow albo nieaktualna kopia - brak synchronizacji), pule ramek z wykrywaniem zwolnien zmapowanych ramek, TSS.
 // Oczekiwane wartosci (szczyty, indeksy IST, granice straznikow) sa wyliczane w tescie NIEZALEZNIE od naglowka.
 //
-// Budowa: g++-13 -std=c++17 -O1 -g -Wall -Wextra -Wshadow -Werror -fsanitize=address,undefined
+// Budowa: g++ -std=c++17 -O1 -g -Wall -Wextra -Wshadow -Werror -fsanitize=address,undefined
 //         -fno-sanitize-recover=all -I<katalog z stosy_awaryjne.h> -Ijadro/mm -I. testy/test_6s5a_ist_host.cpp
 #include <cstdio>
 #include <cstdint>

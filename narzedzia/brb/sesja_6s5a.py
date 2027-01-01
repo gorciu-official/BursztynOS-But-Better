@@ -355,10 +355,10 @@ def main():
     kat.mkdir(parents=True)
     uklad = json.loads(Path(o.uklad).read_text())
     symbole = sorted((int(l.split()[0], 16), l.split()[2]) for l in subprocess.run(
-        ['x86_64-linux-gnu-nm', '-n', '-C', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines()
+        ['nm', '-n', '-C', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines()
         if len(l.split()) >= 3 and l.split()[1] in 'tTwW')
     sym_s = {}
-    for l in subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines():
+    for l in subprocess.run(['nm', '-C', '-S', str(elf)], capture_output=True, text=True, check=True).stdout.splitlines():
         p = l.split(None, 3)   # nazwa moze zawierac spacje: "(anonymous namespace)::..." (blad w kvm-2)
         if len(p) == 4 and p[3].split('::')[-1] in ('stos_ist_double_fault', 'globalny_tss'):
             sym_s[p[3].split('::')[-1]] = (int(p[0], 16), int(p[1], 16))

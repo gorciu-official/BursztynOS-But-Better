@@ -131,7 +131,7 @@ static void stage2b_developers_fixture() {
     if args.manual_matrix:
         recipes=recipes.replace('$(CXX) $(RING3_FLAGS) -Os -c $< -o $@','$(CXX) $(RING3_FLAGS) -DBURSZTYN_DIAG_MANUAL_MATRIX=1 -Os -c $< -o $@',1)
     (OUT/'diagnostic.mk').write_text(recipes)
-    subprocess.run(['make','-j1','CXX=g++-13','CC=gcc-13','-f','Makefile','-f',str(OUT/'diagnostic.mk'),
+    subprocess.run(['make','-j1','CXX=g++','CC=gcc','-f','Makefile','-f',str(OUT/'diagnostic.mk'),
                     str(OUT.relative_to(ROOT)/'system_operacyjny.bin'),str(OUT.relative_to(ROOT)/'probe.bin'),str(OUT.relative_to(ROOT)/'no-gui.bin')], cwd=ROOT, check=True)
     tree = OUT/'isodir'
     shutil.copytree(args.source_tree, tree)

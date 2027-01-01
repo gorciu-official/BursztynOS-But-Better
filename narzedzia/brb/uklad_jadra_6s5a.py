@@ -52,7 +52,7 @@ def main():
                 m = re.search(r'\bzakresy\[(\d+)\];', blok)
                 if m:
                     w['k_maks'] = int(m[1])
-    nm = subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout
+    nm = subprocess.run(['nm', '-C', '-S', elf], capture_output=True, text=True, check=True).stdout
     sym, rozm = {}, {}
     brak = []
     for k, wz in SYMBOLE.items():

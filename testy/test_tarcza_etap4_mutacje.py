@@ -24,7 +24,7 @@ for name,old,new in [
   # Hash fixed only in mutants testing equivalence, to force collision of differing identities.
   if name.startswith('laczenie'):s=s.replace('return uint32_t(h^(h>>32))&1023U;','return 0;')
   (d/'tarcza.h').write_text(s.replace(old,new))
-  run_test(['g++-13','-std=c++17','-O1','-I'+td,'-I'+str(ROOT/'jadro/bws'),str(ROOT/'testy/test_tarcza_dziennik_v2.cpp'),'-o',str(d/'test')])
+  run_test(['g++','-std=c++17','-O1','-I'+td,'-I'+str(ROOT/'jadro/bws'),str(ROOT/'testy/test_tarcza_dziennik_v2.cpp'),'-o',str(d/'test')])
   print('PASS: mutacja wykryta — '+name,flush=True)
 for name,old,new in [
  ('brak blokady domeny podczas cleanup','if(!tabela.rozpocznij_zmiane(id))return ZAJETY;','if(false)return ZAJETY;'),
@@ -35,7 +35,7 @@ for name,old,new in [
   d=Path(td);s=(ROOT/'jadro/bws/pzb_domeny.cpp').read_text();assert old in s
   (d/'pzb_domeny.cpp').write_text(s.replace(old,new))
   lines=subprocess.check_output(['make','-n','test-pzb-domeny-host'],cwd=ROOT,text=True).splitlines()
-  cmd=next(shlex.split(x) for x in lines if x.startswith('g++-13 ') and 'test_pzb_domeny_runtime.cpp' in x)
+  cmd=next(shlex.split(x) for x in lines if x.startswith('g++ ') and 'test_pzb_domeny_runtime.cpp' in x)
   cmd=[str(d/'pzb_domeny.cpp') if x=='jadro/bws/pzb_domeny.cpp' else x for x in cmd];cmd[cmd.index('-o')+1]=str(d/'test')
   run_test(cmd);print('PASS: mutacja wykryta — '+name,flush=True)
 
@@ -43,6 +43,6 @@ with tempfile.TemporaryDirectory(prefix='tarcza-idle-mut-') as td:
  d=Path(td);s=(ROOT/'jadro/bws/pzb_delegacja.cpp').read_text();old='if(!k)return false;';assert old in s
  (d/'pzb_delegacja.cpp').write_text(s.replace(old,'if(!k)return true;'))
  lines=subprocess.check_output(['make','-n','test-pzb-socket-host'],cwd=ROOT,text=True).splitlines()
- cmd=next(shlex.split(x) for x in lines if x.startswith('g++-13 ') and 'test_pzb_socket_host.cpp' in x)
+ cmd=next(shlex.split(x) for x in lines if x.startswith('g++ ') and 'test_pzb_socket_host.cpp' in x)
  cmd=[str(d/'pzb_delegacja.cpp') if x=='jadro/bws/pzb_delegacja.cpp' else x for x in cmd];cmd[cmd.index('-o')+1]=str(d/'test')
  run_test(cmd);print('PASS: mutacja wykryta — adapter po completion przywraca bazowe prawa',flush=True)

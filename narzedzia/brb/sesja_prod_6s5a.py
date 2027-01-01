@@ -356,7 +356,7 @@ def przebieg_glowny():  # pragma: no cover - uruchamia QEMU/KVM wylacznie z --wy
                                                 'efi_sha256': o.efi}, uklad, adapter=pathlib.Path(__file__).resolve())
     if b:
         return odmowa(f'tozsamosc artefaktow: {b}')
-    nm = subprocess.run(['x86_64-linux-gnu-nm', '-C', '-S', o.elf], capture_output=True, text=True, check=True).stdout
+    nm = subprocess.run(['nm', '-C', '-S', o.elf], capture_output=True, text=True, check=True).stdout
     sym_adr, sym_rozm, bs = symbole_prod(nm)
     if bs:
         return odmowa(f'symbole: {bs}')

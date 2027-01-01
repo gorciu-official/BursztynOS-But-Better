@@ -2,7 +2,7 @@
 // obraz fikstury Diag6s4 128 stron) oraz kontraktu rejestracji zwolnien formatu 5 (zadanie + kod wyniku PMM).
 // Kompiluje TEN SAM kod co jadro diag v6 (narzedzia/fixtures/diag6s5a_r6/*.h) ze srodowiskiem-atrapa.
 // Sprawdzana jest DECYZJA o zatrzymaniu i model kolejnosci wolajacego (kernel.cpp kopii) - NIE natywne cli; hlt.
-// Uzycie: g++-13 -std=c++17 -DBURSZTYN_DIAG_6S5A_R6=1 -DDIAG6S5AR6_HOST=1 -I<katalog r6> test_magazyn_kvm3v6_host.cpp
+// Uzycie: g++ -std=c++17 -DBURSZTYN_DIAG_6S5A_R6=1 -DDIAG6S5AR6_HOST=1 -I<katalog r6> test_magazyn_kvm3v6_host.cpp
 #include "diag6s5ar6_epoki.h"
 #include "diag6s5ar6_magazyn.h"
 

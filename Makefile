@@ -1,12 +1,12 @@
-HOST_CC ?= gcc-13
-HOST_CXX ?= g++-13
+HOST_CC ?= gcc
+HOST_CXX ?= g++
 # ============================================================================
 # Bursztyn OS - Makefile
 # x86_64, UEFI; program rozruchowy: BPR (Bursztynowy Program Rozruchowy, rozruch/brb)
 #
 # Najwazniejsze cele:
 #
-#   make / make all     - buduje kernel (domyslnie GCC/G++ 13)
+#   make / make all     - buduje kernel (domyslnie GCC/G++)
 #   make iso            - buduje ISO Live z BPR: BursztynOS-BRB-Live-DEV.iso (to samo co make iso-brb-live)
 #   make runuefi        - buduje i uruchamia to ISO w QEMU: KVM, OVMF, bez dysku (to samo co make runuefi-brb)
 #   make runuefi-virtio - to samo ISO, pelny zestaw VirtIO i dysk $(VIRTUAL_DISK)
@@ -26,16 +26,15 @@ HOST_CXX ?= g++-13
 # 1. NARZEDZIA
 # ============================================================================
 
-CROSS ?= x86_64-linux-gnu-
-SUPPORTED_GCC_MAJOR := 13
+CROSS ?=
 
 # GNU Make predefiniuje wbudowane zmienne CC (cc) i CXX (g++) o pochodzeniu 'default',
 # dlatego operator '?=' nie nadpisalby ich domyslnym kompilatorem docelowym.
-# Zwykle przypisanie ':=' ustawia x86_64-linux-gnu-gcc-13 / x86_64-linux-gnu-g++-13
+# Zwykle przypisanie ':=' ustawia gcc / g++
 # niezaleznie od zmiennych srodowiskowych CC/CXX, przy jednoczesnym zachowaniu jawnych
 # nadpisan z linii polecen (np. make CC=... CXX=...).
-CC      := $(CROSS)gcc-$(SUPPORTED_GCC_MAJOR)
-CXX     := $(CROSS)g++-$(SUPPORTED_GCC_MAJOR)
+CC      := $(CROSS)gcc
+CXX     := $(CROSS)g++
 LD      := $(CROSS)ld
 OBJCOPY := $(CROSS)objcopy
 NM      := $(CROSS)nm
@@ -652,14 +651,12 @@ check-toolchain:
 	@$(PYTHON) narzedzia/check_toolchain.py \
 		--cc "$(CC)" --cxx "$(CXX)" \
 		--host-cc "$(HOST_CC)" --host-cxx "$(HOST_CXX)" \
-		--expected-major "$(SUPPORTED_GCC_MAJOR)" \
 		--verbose
 
 $(TOOLCHAIN_CONFIG): toolchain-config-force
 	@mkdir -p .build-config
 	@$(PYTHON) narzedzia/check_toolchain.py \
 		--cc "$(CC)" --cxx "$(CXX)" \
-		--expected-major "$(SUPPORTED_GCC_MAJOR)" \
 		--stamp "$@" \
 		--check-objects
 
@@ -1172,7 +1169,7 @@ $(LOGO_MASKA_H): obrazy/logo.png narzedzia/generuj_maske_logo.py
 # budowania rasteryzatorem BSF (stb_truetype); naglowek jest wersjonowany.
 NAPISY_POWITANIA_H := jadro/gui/napisy_powitania_dane.h
 NAPISY_POWITANIA_CZCIONKA := czcionki/otf/NotoSans-Regular.otf
-# Kompilator hosta generatora (Faza 6-S.4-R): domyslnie HOST_CXX; np. make NAPISY_POWITANIA_HOSTCXX=g++-13.
+# Kompilator hosta generatora (Faza 6-S.4-R): domyslnie HOST_CXX; np. make NAPISY_POWITANIA_HOSTCXX=g++.
 NAPISY_POWITANIA_HOSTCXX ?= $(HOST_CXX)
 $(NAPISY_POWITANIA_H): $(NAPISY_POWITANIA_CZCIONKA) narzedzia/generuj_napisy_powitania.cpp bsf/vendor/stb_truetype.h
 	@mkdir -p .wm-test
@@ -1818,7 +1815,7 @@ rm: distclean
 # ============================================================================
 
 help:
-	@echo "Bursztyn OS - cele Makefile (domyslny toolchain: GCC/G++ 13):"
+	@echo "Bursztyn OS - cele Makefile (domyslny toolchain: GCC/G++):"
 	@echo "  make all       - zbuduj kernel"
 	@echo "  make iso [INTERFEJS=auto|grafika|tekst] [MUZYKA_W_ISO=0|1] - zbuduj ISO Live z BPR: $(ISO) (= make iso-brb-live)"
 	@echo "  make runuefi [RAM=1024|2048|4096] [SIEC=1|0] [DZWIEK=auto|1|0] [INTERFEJS=auto|grafika|tekst] - uruchom ISO (= make runuefi-brb)"
@@ -1833,7 +1830,7 @@ help:
 	@echo "  make iso-testowe [PARAMETRY=...] - ISO testowe z jądrem z bieżącego drzewa: $(ISO_TESTOWE)"
 	@echo "  make iso-testowe BURSZTYN_DIAG_BOOT=1 - build z telemetria BOOT/WM"
 	@echo "  make iso-testowe BURSZTYN_DEBUG_GUI_LAYERS=1 - build z diagnostyka warstw BWS"
-	@echo "  make check-toolchain - zweryfikuj wersje GCC/G++ 13"
+	@echo "  make check-toolchain - zweryfikuj wersje GCC/G++"
 	@echo "  make check-tools - sprawdz wymagane narzedzia i wersje kompilatorow"
 	@echo "  make clean     - usun artefakty kompilacji"
 	@echo "  make cdysk     - usun wirtualny dysk"
@@ -3662,13 +3659,13 @@ programisci_blob.o: dane/programisci/programisci.txt
 .PHONY: test-developers-data-host
 test-developers-data-host:
 	@mkdir -p .bsf-test
-	g++-13 -std=c++17 -I. -O1 -g -fsanitize=address,undefined -fno-pie -no-pie -ffunction-sections -fdata-sections testy/test_developers_data.cpp bsf/bsf.cpp -Wl,--gc-sections -o .bsf-test/developers-data
+	g++ -std=c++17 -I. -O1 -g -fsanitize=address,undefined -fno-pie -no-pie -ffunction-sections -fdata-sections testy/test_developers_data.cpp bsf/bsf.cpp -Wl,--gc-sections -o .bsf-test/developers-data
 	.bsf-test/developers-data
 
 .PHONY: test-settings-stage2-host
 test-settings-stage2-host:
 	@mkdir -p .bsf-test
-	g++-13 $(HOST_INCLUDES) -std=c++17 -O1 -g -fsanitize=address,undefined -fno-pie -no-pie -ffunction-sections -fdata-sections testy/test_settings_stage2.cpp -Wl,--gc-sections -o .bsf-test/settings-stage2
+	g++ $(HOST_INCLUDES) -std=c++17 -O1 -g -fsanitize=address,undefined -fno-pie -no-pie -ffunction-sections -fdata-sections testy/test_settings_stage2.cpp -Wl,--gc-sections -o .bsf-test/settings-stage2
 	ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 .bsf-test/settings-stage2
 
 # Cykl zycia okna Ustawien (_start): okno na stercie, odmowa alokacji, zniszczenie z otwartym dialogiem.
@@ -3681,12 +3678,12 @@ test-ustawienia-start-host:
 .PHONY: test-settings-stage2b-host
 test-settings-stage2b-host:
 	@mkdir -p .bsf-test
-	g++-13 $(HOST_INCLUDES) -std=c++17 -O1 -g -fsanitize=address,undefined -fno-pie -no-pie testy/test_settings_stage2b_core.cpp -o .bsf-test/settings-stage2b-core
+	g++ $(HOST_INCLUDES) -std=c++17 -O1 -g -fsanitize=address,undefined -fno-pie -no-pie testy/test_settings_stage2b_core.cpp -o .bsf-test/settings-stage2b-core
 	ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 .bsf-test/settings-stage2b-core
 
 .bsf-test/settings-stage2-layout.json: narzedzia/ustawienia_stage2_layout.cpp $(wildcard programy/ustawienia/*.h) $(wildcard bursztyn_ui/*.h)
 	@mkdir -p .bsf-test
-	g++-13 $(HOST_INCLUDES) -std=c++17 -fcoroutines -O0 -ffunction-sections -fdata-sections $< -Wl,--gc-sections -o .bsf-test/settings-stage2-layout
+	g++ $(HOST_INCLUDES) -std=c++17 -fcoroutines -O0 -ffunction-sections -fdata-sections $< -Wl,--gc-sections -o .bsf-test/settings-stage2-layout
 	.bsf-test/settings-stage2-layout > $@
 
 # ============================================================================
@@ -3937,8 +3934,8 @@ iso-brb6: $(BRB_EFI) $(TAPETY_PAK)
 	@echo "[ISO-BRB6] Gotowe: $(BRB6_ISO) (glowne ISO i ISO Fazy 5 nie sa modyfikowane)"
 
 # Lokalne środowisko deweloperskie BRB (osobne drzewo budowy i ISO).
-BRB_DEV_CC = $(if $(filter command line,$(origin CC)),$(CC),x86_64-linux-gnu-gcc-13)
-BRB_DEV_CXX = $(if $(filter command line,$(origin CXX)),$(CXX),x86_64-linux-gnu-g++-13)
+BRB_DEV_CC = $(if $(filter command line,$(origin CC)),$(CC),gcc)
+BRB_DEV_CXX = $(if $(filter command line,$(origin CXX)),$(CXX),g++)
 BRB_DEV_ARGS = --cc "$(BRB_DEV_CC)" --cxx "$(BRB_DEV_CXX)" --qemu "$(QEMU)" \
 	--code "$(OVMF_CODE)" --vars "$(OVMF_VARS)" --wideo "$(BURSZTYN_VIDEO_MODE)" \
 	--odswiezanie "$(BURSZTYN_REFRESH_HZ)" --muzyka "$(MUZYKA_W_ISO)" --interfejs '$(INTERFEJS)'
@@ -4121,7 +4118,7 @@ AB_KROK ?= 12
 AB_TRYBY ?= 1 2 3 4 5 6
 $(BPR_AB_DIR)/%.c.o: biblioteki/mbedtls/library/%.c Makefile
 	@mkdir -p $(dir $@)
-	gcc-13 -std=c99 $(BPR_AB_FLAGI) -include limits.h -c $< -o $@
+	gcc -std=c99 $(BPR_AB_FLAGI) -include limits.h -c $< -o $@
 # Klucz testowy tylko w tym tescie: kopia zrodla obok wlasnego naglowka klucza (dyrektywa z cudzyslowem bierze sasiada).
 $(BPR_AB_DIR)/klucz/aktualizacja.cpp: jadro/aktualizacja/aktualizacja.cpp narzedzia/aktualizacje/generuj_naglowek_klucza.py Makefile
 	@mkdir -p $(dir $@)

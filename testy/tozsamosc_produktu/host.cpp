@@ -158,7 +158,7 @@ int main(int argc,char** argv){
  std::cout<<"PASS actual C++ identity: checks="<<checks<<" allocation/crypto faults="<<fault_checks<<" validation_allocations="<<validation_allocs<<" resolve_allocations="<<allocs<<" peak_heap="<<peak<<" zero_outstanding="<<T::live<<"\n";
  // Warm-up + 1000 samples per operation, actual C++ + vendored crypto.
 #ifndef BENCH_ENV_LABEL
-#define BENCH_ENV_LABEL "host GCC13 -O1 ASan/UBSan/LSan, not guest or hardware"
+#define BENCH_ENV_LABEL "host GCC -O1 ASan/UBSan/LSan, not guest or hardware"
 #endif
 #ifndef BENCH_OUT_NAME
 #define BENCH_OUT_NAME "benchmark.json"

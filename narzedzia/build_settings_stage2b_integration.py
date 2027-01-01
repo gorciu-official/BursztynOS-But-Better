@@ -48,7 +48,7 @@ def main():
 \t$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
 '''
     mk=out/'integration.mk';mk.write_text(rules)
-    base=['make','-j1','CXX=g++-13','CC=gcc-13','-f','Makefile','-f',str(mk)]
+    base=['make','-j1','CXX=g++','CC=gcc','-f','Makefile','-f',str(mk)]
     def run(cmd,**kw):subprocess.run(cmd,cwd=kw.pop('cwd',ROOT),check=True,**kw)
     names=['menedzer_okien','ustawienia']+(['ekran'] if a.diagnostic else [])
     # BSF-native Settings is a Multiboot module, not an embedded kernel blob.

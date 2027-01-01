@@ -19,7 +19,7 @@ for name, (old, new) in mutations.items():
     with tempfile.TemporaryDirectory(prefix='tarcza-mutacja-') as d:
         p = Path(d)
         (p / 'tarcza.h').write_text(source.replace(old, new))
-        subprocess.run(['g++-13', '-std=c++17', '-O1', '-I'+d, '-I'+str(root/'jadro/bws'),
+        subprocess.run(['g++', '-std=c++17', '-O1', '-I'+d, '-I'+str(root/'jadro/bws'),
                         str(root/'testy/test_tarcza_host.cpp'), '-o', str(p/'test')], check=True)
         result = subprocess.run([str(p/'test')], capture_output=True)
         assert result.returncode != 0 and b'Assertion' in result.stderr, 'Mutacja przeżyła: '+name
@@ -30,7 +30,7 @@ assert old in policy
 with tempfile.TemporaryDirectory(prefix='tarcza-delegacja-mutacja-') as d:
     p = Path(d)
     (p/'uruchamianie_polityka.h').write_text(policy.replace(old,'true'))
-    subprocess.run(['g++-13','-std=c++17','-O1','-I'+d,'-I'+str(root/'jadro/bws'),
+    subprocess.run(['g++','-std=c++17','-O1','-I'+d,'-I'+str(root/'jadro/bws'),
                     str(root/'testy/test_tarcza_host.cpp'),'-o',str(p/'test')],check=True)
     result = subprocess.run([str(p/'test')],capture_output=True)
     assert result.returncode != 0 and b'Assertion' in result.stderr, 'Mutacja przeżyła: dowolny cel delegacji Ustawień'
