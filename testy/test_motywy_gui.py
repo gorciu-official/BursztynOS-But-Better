@@ -15,6 +15,9 @@ import os
 import re
 import struct
 import sys
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -158,9 +161,9 @@ def test_aplikacja_motywy():
     app_src = (root / 'programy/ustawienia/themes_ui.h').read_text()
     kernel = (root / 'jadro/rdzen/kernel.cpp').read_text()
     wm = (root / 'programy/menedzer_okien/menedzer_okien.cpp').read_text()
-    make = (root / 'Makefile').read_text()
+    objs = zapytaj_make.zmienna('OBJS').split()
     raport("ustawienia_kanoniczne_motywy", 'ThemesPage' in app_src and 'wylistuj_katalog_uzytkownika' in app_src)
-    raport("brak_starego_payloadu", 'motywy_blob.o' not in make and '_binary_motywy_bin_start' not in kernel)
+    raport("brak_starego_payloadu", 'motywy_blob.o' not in objs and '_binary_motywy_bin_start' not in kernel)
     raport("brak_starego_start_desktop", 'motywy.cebula' not in (root / 'jadro/gui/desktop_entries.h').read_text() and
            'Motywy Systemowe' not in (root / 'jadro/gui/start_menu_model.h').read_text())
     raport("migracja_starej_paczki", 'usun_twor("/programy/motywy.cebula/motywy.bur")' in kernel)

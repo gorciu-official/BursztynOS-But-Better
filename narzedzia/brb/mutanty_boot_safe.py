@@ -41,7 +41,7 @@ VM = 'jadro/mm/vmm.cpp'
 KR = 'jadro/rdzen/kernel.cpp'
 LD = 'jadro/arch/linker.ld'
 GL = 'narzedzia/granica_obrazu_ld.py'
-MK = 'Makefile'
+MK = 'make/link.mk'
 
 # (id, plik, wzorzec, zamiana, wyrocznie, wlasnosc)
 MUTANTY = [

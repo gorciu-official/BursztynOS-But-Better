@@ -21,6 +21,9 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'narzedzia/brb'))
 import dev_workflow as W
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 UNIX, WIN = ROOT / 'rununix_virtio_latest.sh', ROOT / 'runwindows.ps1'
 ISO_BPR = 'BursztynOS-BRB-Live-DEV.iso'
@@ -362,9 +365,8 @@ class LinuxRepozytorium(Unix):
                 r = self.uruchom(*arg)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 self.assertEqual(self.wykonane(), ['make', '-C', str(self.kat), '--no-print-directory', cel, *jest])
-        makefile = (ROOT / 'Makefile').read_text()
         for cel in ('runuefi-brb', 'runuefi-brb-argv', 'iso-brb-live'):
-            self.assertRegex(makefile, rf'(?m)^{cel}:')
+            self.assertTrue(zapytaj_make.istnieje(cel), cel)
         self.assertEqual(self.uruchom('--bpr-dev', MOCK_EXIT='2').returncode, 2)
 
     def test_odmowy(self):

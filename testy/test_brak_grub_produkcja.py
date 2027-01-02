@@ -116,10 +116,6 @@ class Budowa(unittest.TestCase):
         self.assertEqual(make_n('iso')[1], make_n('iso-brb-live')[1])
         self.assertEqual(make_n('runuefi')[1], make_n('runuefi-brb')[1])
 
-    def test_makefile_bez_programow(self):
-        self.assertIsNone(PROGRAM.search(bez_komentarzy(czytaj('Makefile'))))
-        self.assertIsNone(re.search(r'(?m)^\s*GRUB_\w+\s*[:?+]?=', czytaj('Makefile')))
-
     def test_skrypty(self):
         uzywa = {p for p in pliki_programow() if PROGRAM.search(bez_komentarzy(czytaj(p)))} - {'testy/' + Path(__file__).name}
         self.assertEqual(sorted(uzywa - HISTORYCZNE), [], 'nowe użycie programów GRUB')

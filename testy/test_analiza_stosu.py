@@ -20,13 +20,12 @@ OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT / '.stos-test'
 if OUT == ROOT or ROOT not in OUT.parents:
     sys.exit('[TEST STOSU] katalog roboczy musi byc podkatalogiem repozytorium (nie korzeniem)')
 
-MAKEFILE = 'OBJS := \\\n\talfa.o \\\n\tbeta.o \\\n\tboot.o\n\nwszystko:\n\t@true\n'
+OBJS = 'alfa.o beta.o boot.o'
 
 
 def zestaw(nazwa, su, swieze=True):
     d = OUT / nazwa
     d.mkdir(parents=True, exist_ok=True)
-    (d / 'Makefile').write_text(MAKEFILE)
     for f in d.glob('*.su'):
         f.unlink()   # tylko wlasne fixture'y w izolowanym katalogu
     for obj in ('alfa.o', 'beta.o'):
@@ -44,7 +43,7 @@ def zestaw(nazwa, su, swieze=True):
 
 
 def analizuj(d, *dodatkowe):
-    r = subprocess.run([sys.executable, str(ANALIZATOR), '--dir', str(d), '--makefile', str(d / 'Makefile'),
+    r = subprocess.run([sys.executable, str(ANALIZATOR), '--dir', str(d), '--objs', OBJS,
                         '--max-frame', '6144', '--warn-frame', '3072', *dodatkowe], capture_output=True, text=True)
     (d / 'wynik.txt').write_text(r.stdout + r.stderr)
     return r.returncode, r.stdout

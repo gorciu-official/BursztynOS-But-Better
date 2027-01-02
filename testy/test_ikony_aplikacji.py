@@ -2,6 +2,9 @@
 """Rejestracja ikon aplikacji Shell i Tapety: menu Start, pakowanie (blob + zapis do PSF), format PNG, fallback."""
 import re, struct, sys, zlib
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 ROOT = Path(__file__).resolve().parents[1]
 def txt(p): return (ROOT / p).read_text(encoding='utf-8')
 
@@ -19,7 +22,7 @@ def png_rgba(path):
     assert len(raw) == st * h
     return w, h, raw, st
 
-menu = txt('jadro/gui/start_menu_model.h'); mk = txt('Makefile'); kern = txt('jadro/rdzen/kernel.cpp')
+menu = txt('jadro/gui/start_menu_model.h'); objs = zapytaj_make.zmienna('OBJS').split(); kern = txt('jadro/rdzen/kernel.cpp')
 for nazwa, plik, tytul in (('shell', 'app_shell', 'Powłoka Bursztyna'), ('tapety', 'app_tapety', 'Tapety'),
                             ('ekran', 'app_ustawienia_ekranu', 'Ustawienia ekranu'),
                             ('menedzer_zadan', 'app_menedzer_zadan', 'Menedżer zadań'),
@@ -31,8 +34,8 @@ for nazwa, plik, tytul in (('shell', 'app_shell', 'Powłoka Bursztyna'), ('tapet
     m = re.search(r'\{"%s","[^"]*",\d+,([^}]*)\}' % re.escape(tytul), menu)
     assert m and m.group(1) == '"%s"' % sciezka, (tytul, m and m.group(1))
     # pakowanie: regula bloba, dolaczenie do kernela, symbole i zapis do systemu plikow (live i instalacja)
-    assert 'ikona_%s_blob.o: ikonki/%s.png' % (plik, plik) in mk
-    assert mk.count('ikona_%s_blob.o \\' % plik) == 1
+    assert 'ikonki/%s.png' % plik in zapytaj_make.zaleznosci('ikona_%s_blob.o' % plik)
+    assert objs.count('ikona_%s_blob.o' % plik) == 1
     assert '_binary_ikonki_%s_png_start' % plik in kern
     assert '{"%s",_binary_ikonki_%s_png_start,_binary_ikonki_%s_png_end}' % (sciezka, plik, plik) in kern
     # format i alfa: kwadrat, RGBA, przezroczyste naroza, nieprzezroczysta tresc, rozmiar < limitu zapisu (256 KiB)

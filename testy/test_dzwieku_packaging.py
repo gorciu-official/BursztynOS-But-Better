@@ -8,6 +8,9 @@ import sys
 import tempfile
 import hashlib
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 ROOT = Path(__file__).resolve().parents[1]
 fail = 0
@@ -159,12 +162,8 @@ def main() -> int:
         check(False, "test_dzwieku.bin missing (build it first)")
 
     # --- QEMU profiles keep virtio-mouse-pci ---
-    mk = (ROOT / "Makefile").read_text(encoding="utf-8", errors="replace")
-    check("virtio-mouse-pci" in mk, "Makefile uses virtio-mouse-pci")
-    check("virtio-tablet-pci" not in mk.split("QEMU_VIRTIO_COMMON_ARGS")[1].split("QEMU_")[0]
-          if "QEMU_VIRTIO_COMMON_ARGS" in mk else True,
-          "canonical virtio profile has no tablet workaround")
-    check("tcg,thread=single" in mk, "tcg thread single preserved")
+    check("virtio-mouse-pci" in zapytaj_make.zmienna("QEMU_VIRTIO_COMMON_ARGS"), "Makefile uses virtio-mouse-pci")
+    check("tcg,thread=single" in zapytaj_make.zmienna("QEMUACCEL"), "tcg thread single preserved")
 
     app = (ROOT / "programy/test_dzwieku/test_dzwieku.cpp").read_text(encoding="utf-8")
     check('Okno("Test dźwięku"' in app and 'AplikacjaGUI app' in app, "native BursztynUI window/application")

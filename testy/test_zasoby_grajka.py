@@ -19,6 +19,9 @@ KORZEN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(KORZEN, "narzedzia"))
 os.chdir(KORZEN)
 import przygotuj_zasoby_grajka as narz  # noqa: E402
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 sprawdzenia = 0
 
@@ -68,11 +71,9 @@ def main():
         check(sha(p) == przed[p], f"oryginal niezmieniony: {p}")
 
     akcje = list(narz.MAPA_IKON.values())
-    mk = open("Makefile", encoding="utf-8").read()
-    m = re.search(r"^GRAJEK_IKONY := (.+)$", mk, re.M)
-    check(m and m.group(1).split() == akcje, "Makefile GRAJEK_IKONY == mapa narzedzia (ta sama kolejnosc)")
-    check(re.search(r"\$\(LD\) -r -b binary \$\(GRAJEK_IKONY_PNG\) ikonki/plyta_winylowa\.jpg", mk), "plyta linkowana bez konwersji")
-    check("grajek_zasoby_blob.o" in mk.split("# 8. CELE GLOWNE")[0], "blob zasobow w obiektach jadra")
+    check(zapytaj_make.zmienna("GRAJEK_IKONY").split() == akcje, "make GRAJEK_IKONY == mapa narzedzia (ta sama kolejnosc)")
+    check("ikonki/plyta_winylowa.jpg" in zapytaj_make.polecenia("grajek_zasoby_blob.o"), "plyta linkowana bez konwersji")
+    check("grajek_zasoby_blob.o" in zapytaj_make.zmienna("OBJS").split(), "blob zasobow w obiektach jadra")
     kern = open("jadro/rdzen/kernel.cpp", encoding="utf-8").read()
     for a in akcje:
         check(f'{{"/ikonki/grajek_{a}.png",_binary_grajek_zasoby_grajek_{a}_png_start' in kern, f"jadro: /ikonki/grajek_{a}.png")

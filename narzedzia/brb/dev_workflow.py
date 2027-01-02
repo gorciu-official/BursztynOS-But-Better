@@ -33,7 +33,7 @@ PUBLIC = WORK / 'lokalne/system_operacyjny.bin'
 PACK = WORK / 'lokalne'
 MANIFEST = PACK / 'iso-brb6-manifest.json'
 SOURCES = {'jadro', 'programy', 'sterowniki', 'rozruch', 'biblioteki', 'bsf',
-           'bursztyn_ui', 'gry', 'obrazy', 'ikonki', 'czcionki', 'dane', 'narzedzia', 'image', 'testy'}
+           'bursztyn_ui', 'gry', 'obrazy', 'ikonki', 'czcionki', 'dane', 'narzedzia', 'image', 'testy', 'make'}
 ROOT_FILES = {'Makefile', 'LICENSE.md', 'NOTICE', 'TRADEMARKS.md', 'cytaty.txt', 'dzwiek.wav',
               'aktualizacja_klucz.h', 'bur_v2_linker.ld', 'entropia.cpp', 'entropia.h',
               'shell_font.h', 'uklad_procesu.h'}
@@ -191,7 +191,7 @@ def build(o):
     def packaging_only(name):
         return name.startswith('narzedzia/brb/') or name == 'narzedzia/package_muzyka.py'
     force = previous is None or previous['config'] != config or any(
-        name == 'Makefile' or (name.startswith('narzedzia/') and not packaging_only(name))
+        name == 'Makefile' or name.startswith('make/') or (name.startswith('narzedzia/') and not packaging_only(name))
         or name not in sources
         for name in sources.keys() | built_sources.keys() if sources.get(name) != built_sources.get(name))
     args = ['make', '-j1', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}',

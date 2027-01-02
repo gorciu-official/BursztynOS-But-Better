@@ -2,13 +2,15 @@
 from pathlib import Path
 import re
 import unittest
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 ROOT=Path(__file__).resolve().parents[1]
 
 class WindowsLauncherConfig(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.launcher=(ROOT/'runwindows.ps1').read_text(encoding='utf-8-sig')
-        cls.makefile=(ROOT/'Makefile').read_text()
     def test_windows_default_and_empty_override_use_gtk(self):
         self.assertRegex(self.launcher,r'\[string\]\$DisplayBackend\s*=\s*"gtk"')
         self.assertIn('{ "gtk" } else { $DisplayBackend }',self.launcher)
@@ -35,7 +37,7 @@ class WindowsLauncherConfig(unittest.TestCase):
         self.assertIn('if ($PointerDiagnostics -or $SerialLog) { $SaveLog = $true }',self.launcher)
     def test_tcg_single_for_canonical_profiles(self):
         self.assertIn('"-accel", "tcg,thread=single"',self.launcher)
-        self.assertRegex(self.makefile,r'(?m)^QEMUACCEL\s*\?=\s*tcg,thread=single$')
+        self.assertEqual(zapytaj_make.zmienna('QEMUACCEL'),'tcg,thread=single')
         self.assertNotIn('"tcg,thread=multi"',self.launcher)
     def test_explicit_sdl_and_return_to_gtk(self):
         self.assertRegex(self.launcher,r'"11"\s*\{\s*\$script:DisplayBackend = "gtk"')
@@ -93,11 +95,11 @@ class WindowsLauncherConfig(unittest.TestCase):
         # Backend dzwieku z wyboru (-AudioMode / menu A, domyslnie dsound); HDA i jego slot PCI bez zmian.
         self.assertIn('"-audiodev", $audio.Arg,',code)
         self.assertNotIn('"-audiodev", "none,id=snd"',code)
-        self.assertIn('-audiodev alsa,id=snd',self.makefile)
+        self.assertIn('-audiodev alsa,id=snd',zapytaj_make.polecenia('runuefi-virtio-argv'))
         self.assertIn('"-boot", "order=d,menu=on"',code)
     def test_linux_canonical_and_print_only_policy(self):
-        self.assertRegex(self.makefile,r'(?m)^QEMUDISPLAYARGS\s*\?=\s*\$\(if \$\(strip \$\(QEMU_DISPLAY_ARGS\)\),\$\(QEMU_DISPLAY_ARGS\),-display sdl\)$')
-        common=self.makefile.split('QEMU_VIRTIO_COMMON_ARGS :=',1)[1].split('\n\n',1)[0]
+        self.assertEqual(zapytaj_make.zmienna('QEMUDISPLAYARGS').strip(),'-display sdl')
+        common=zapytaj_make.zmienna('QEMU_VIRTIO_COMMON_ARGS')
         for name in ('virtio-keyboard-pci','virtio-mouse-pci','rng-builtin'):self.assertIn(name,common)
         # Linux pointer policy (2026-11-11): absolute tablet appended LAST, after
         # the relative mouse fallback; the Windows default stays relative.
@@ -107,7 +109,7 @@ class WindowsLauncherConfig(unittest.TestCase):
         self.assertIn('[switch]$PrintArgv',self.launcher)
         self.assertIn('if ($PrintArgv -or $Audit) { $report | ConvertTo-Json -Depth 8; return }',self.launcher)
         self.assertIn('Get-UefiFirmware -ReadOnly',self.launcher)
-        self.assertIn('runuefi-virtio-argv:',self.makefile)
+        self.assertTrue(zapytaj_make.istnieje('runuefi-virtio-argv'))
 
     # Audyt 2026-11-17: bezpieczne wywolania natywne, sciezki, kod wyjscia, dysk.
     def test_native_calls_do_not_abort_on_stderr(self):

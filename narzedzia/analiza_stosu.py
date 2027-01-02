@@ -72,30 +72,11 @@ def collect_su_files(root):
     return sorted(out)
 
 
-def expected_su_from_makefile(makefile_path, root):
-    """Zwraca (oczekiwane .su wzgledem root, asm_only, blob_count).
+def expected_su_from_objs(expanded):
+    """Zwraca (oczekiwane .su, asm_only, blob_count) dla listy OBJS przekazanej przez make.
 
-    Parsuje OBJS z Makefile. Pomija obiekty binarne (*_blob.o) oraz
-    dopisuje .su dla kazdego C/C++ TU; pliki .S sa liczone osobno.
+    Pomija obiekty binarne (*_blob.o); pliki .S sa liczone osobno.
     """
-    with open(makefile_path, 'r', encoding='utf-8', errors='replace') as f:
-        text = f.read()
-    m = re.search(r'^OBJS\s*:=\s*(.*?)(?=\n[^\s\\])', text, re.M | re.S)
-    if not m:
-        return None, None, None
-    chunk = m.group(1).replace('\\\n', ' ')
-    tokens = chunk.split()
-    # Rozwiniecie $(MBEDTLS_OBJS) przez istniejace zrodla .c.
-    expanded = []
-    for t in tokens:
-        if t == '$(MBEDTLS_OBJS)':
-            for c in sorted(glob.glob(os.path.join(root, 'biblioteki', 'mbedtls', 'library', '*.c'))):
-                rel = os.path.relpath(c, root)
-                expanded.append(os.path.splitext(rel)[0] + '.o')
-        elif t.startswith('$'):
-            continue
-        else:
-            expanded.append(t)
     expected = {}
     asm_only = []
     blobs = 0
@@ -120,7 +101,7 @@ def main():
     parser.add_argument("--max-frame", type=int, default=6144, help="Maksymalny dopuszczalny rozmiar ramki pojedynczej funkcji w bajtach (domyslnie 6144)")
     parser.add_argument("--warn-frame", type=int, default=3072, help="Prog ostrzezenia o duzej ramce w bajtach (domyslnie 3072)")
     parser.add_argument("--top", type=int, default=15, help="Liczba funkcji do wyswietlenia na liscie (domyslnie 15)")
-    parser.add_argument("--makefile", default=None, help="Sciezka do Makefile do weryfikacji pokrycia OBJS (opcjonalnie)")
+    parser.add_argument("--objs", default=None, help="Lista $(OBJS) do weryfikacji pokrycia (opcjonalnie)")
     parser.add_argument("--fail-on-missing", action="store_true", help="Zakoncz bledem, gdy oczekiwany .su nie istnieje")
     parser.add_argument("--sprawdz-swiezosc", action="store_true",
                         help="Faza 4C-D: zakoncz bledem, gdy .su jest starszy od swojego .o (zamiast niszczacego rm -f *.su *.o)")
@@ -139,10 +120,10 @@ def main():
     # ---- Weryfikacja pokrycia jednostek translacji ----
     expected = asm_only = blobs = None
     missing = []
-    if args.makefile:
-        expected, asm_only, blobs = expected_su_from_makefile(args.makefile, root)
-        if expected is None:
-            print("[BLAD] Nie udalo sie sparsowac OBJS z Makefile.", file=sys.stderr)
+    if args.objs is not None:
+        expected, asm_only, blobs = expected_su_from_objs(args.objs.split())
+        if not expected:
+            print("[BLAD] Pusta lista OBJS.", file=sys.stderr)
             sys.exit(2)
         have = {os.path.relpath(p, root) for p in all_files}
         for o, su_rel in sorted(expected.items()):

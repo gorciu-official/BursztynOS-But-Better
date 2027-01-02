@@ -21,6 +21,9 @@ Kody wyjscia: 0 PASS, 1 FAIL.
 import re
 import sys
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 KORZEN = Path(__file__).resolve().parent.parent
 wyniki = []
@@ -149,10 +152,8 @@ ws = bez_komentarzy(czytaj('jadro/fs/wybor_slotu_procesu.h'))
 sprawdz('while' not in ws and ws.count('for (') == 1, 'V7 wybor slotu: jedno ograniczone przejscie (bez petli ponowien)')
 
 # V8
-mk = czytaj('Makefile')
-jadro_flagi = [l for l in mk.splitlines() if l.startswith(('CXXFLAGS', 'KERNEL_CXXFLAGS', 'CFLAGS'))]
-sprawdz(not any('BURSZTYN_DMA_HOST_TEST' in l for l in jadro_flagi) and
-        all('BURSZTYN_DMA_HOST_TEST' not in l for l in mk.splitlines() if l.startswith('dma.o')),
+sprawdz('BURSZTYN_DMA_HOST_TEST' not in zapytaj_make.zmienna('KERNEL_CXXFLAGS') and
+        'BURSZTYN_DMA_HOST_TEST' not in zapytaj_make.polecenia('dma.o'),
         'V8 budowa jadra nie definiuje BURSZTYN_DMA_HOST_TEST')
 
 print(f'[VIRTIO-R struktura] {sum(wyniki)}/{len(wyniki)} PASS')

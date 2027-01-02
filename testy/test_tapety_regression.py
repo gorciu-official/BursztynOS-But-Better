@@ -17,6 +17,9 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 ROOT = Path(__file__).resolve().parents[1]
 passed = 0
@@ -57,30 +60,18 @@ def test_linker_script_audit() -> None:
 
 
 def test_makefile_audit() -> None:
-    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    report("makefile_tapety_tmp_rule", "programy/tapety/tapety.cpp" in zapytaj_make.zaleznosci("tapety_tmp.o"))
 
-    # Check tapety_tmp.o rule
-    report("makefile_tapety_tmp_rule", "tapety_tmp.o: programy/tapety/tapety.cpp" in makefile)
+    prereqs = zapytaj_make.zaleznosci("tapety_blob.o")
+    report("makefile_tapety_blob_rule_found", bool(prereqs))
+    for nazwa in ("tapety_tmp.o", "btp_ring3.o", "image_ring3.o", "bursztyn_gui.o", "programy/tapety/tapety_linker.ld"):
+        stem = nazwa.rsplit("/", 1)[-1].split(".")[0]
+        report("makefile_prereq_" + stem, nazwa in prereqs)
 
-    # Check tapety_blob.o rule prerequisites
-    match = re.search(r"tapety_blob\.o:\s*([^\n]+)", makefile)
-    report("makefile_tapety_blob_rule_found", match is not None)
-    if match:
-        # Obiekty aplikacji moga byc podane zmienna: rozwiniecie z jej definicji w Makefile.
-        rule = re.sub(r"\$\((\w+)\)", lambda m: (re.search(r"(?m)^" + m.group(1) + r"\s*:?=\s*(.*)$", makefile) or m).group(1)
-                      if re.search(r"(?m)^" + m.group(1) + r"\s*:?=", makefile) else m.group(0), match.group(1))
-        prereqs = rule.split()
-        report("makefile_prereq_tapety_tmp", "tapety_tmp.o" in prereqs)
-        report("makefile_prereq_btp_ring3", "btp_ring3.o" in prereqs)
-        report("makefile_prereq_image_ring3", "image_ring3.o" in prereqs)
-        report("makefile_prereq_bursztyn_gui", "bursztyn_gui.o" in prereqs)
-        report("makefile_prereq_tapety_linker", "programy/tapety/tapety_linker.ld" in prereqs)
-
-    # Check linker command
+    polecenia = zapytaj_make.polecenia("tapety_blob.o")
     report("makefile_ld_uses_tapety_linker",
-           "$(LD) --gc-sections -T $(call bur_linker,programy/tapety/tapety_linker.ld)" in makefile or
-           "$(LD) --gc-sections -T programy/tapety/tapety_linker.ld" in makefile)
-    report("makefile_size_validator_present", "test_tapety_size.py" in makefile)
+           "programy/tapety/tapety_linker.ld" in zapytaj_make.polecenia("tapety_blob.o", "BUR_FORMAT=1"))
+    report("makefile_size_validator_present", "test_tapety_size.py" in polecenia)
 
 
 def test_source_and_symbol_audit() -> None:

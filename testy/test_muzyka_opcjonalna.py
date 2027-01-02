@@ -8,6 +8,9 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 KORZEN = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KORZEN / 'narzedzia'))
@@ -21,8 +24,7 @@ def check(w, opis):
         raise SystemExit('FAIL: ' + opis)
 
 
-mk = (KORZEN / 'Makefile').read_text()
-check('MUZYKA_W_ISO ?= 0' in mk and 'MUZYKA_W_ISO ?= 1' not in mk, 'Makefile: domyslnie bez muzyki')
+check(zapytaj_make.zmienna('MUZYKA_W_ISO') == '0', 'make: domyslnie bez muzyki')
 with tempfile.TemporaryDirectory() as tmp:
     for env, oczek in ((None, False), ('0', False), ('nie', False), ('1', True), ('tak', True)):
         if env is None:

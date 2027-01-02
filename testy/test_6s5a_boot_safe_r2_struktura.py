@@ -17,6 +17,9 @@ Kody wyjscia: 0 PASS, 1 FAIL.
 import re
 import sys
 from pathlib import Path
+import sys as _sys, pathlib as _pl
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))
+import zapytaj_make
 
 KORZEN = Path(__file__).resolve().parent.parent
 wyniki = []
@@ -147,8 +150,7 @@ sprawdz('default: return false;' in zm and
         'K6 polityka mapowan i straznik PMM bez zmian (KWARANTANNA: zadnych mapowan, nigdy do PMM)')
 
 # --------------------------------------------------------------------------------------------- K7
-mk = czytaj('Makefile')
-sprawdz('BURSZTYN_STOS_HOST_TEST' not in mk, 'K7 Makefile nie definiuje BURSZTYN_STOS_HOST_TEST')
+sprawdz('BURSZTYN_STOS_HOST_TEST' not in zapytaj_make.zmienna('KERNEL_CXXFLAGS'), 'K7 budowa jadra nie definiuje BURSZTYN_STOS_HOST_TEST')
 zh = czytaj('jadro/mm/stos_jadra.cpp')
 sprawdz(re.search(r'#ifdef BURSZTYN_STOS_HOST_TEST.*?#else\s*static inline void serial_outb.*?asm volatile\(\s*"outb',
                   zh, re.S) is not None,
