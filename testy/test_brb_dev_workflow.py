@@ -151,14 +151,14 @@ class Publikacja(Atrapa):
         self.assertEqual(self.wywolania, ['walidacja', 'bsf', 'zaufanie', 'audyt'])
         self.assertEqual((przed.st_ino, przed.st_mtime_ns), (self.iso.stat().st_ino, self.iso.stat().st_mtime_ns))
 
-    def test_zmiana_zrodla_bez_wymuszania_zmiana_makefile_z_wymuszeniem(self):
+    def test_przebudowa_bez_wymuszania(self):
         self.main('buduj')
         self.sources['jadro/a.cpp'] = '2'
         self.assertEqual(self.main('buduj')[0], 0)
         self.assertNotIn('-B', self.make)
         self.sources['Makefile'] = 'x'
         self.assertEqual(self.main('buduj')[0], 0)
-        self.assertIn('-B', self.make)
+        self.assertNotIn('-B', self.make)
 
     def test_brak_iso_publikuje_ponownie(self):
         self.main('buduj')

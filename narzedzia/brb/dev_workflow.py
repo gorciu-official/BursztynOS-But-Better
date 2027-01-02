@@ -178,23 +178,14 @@ def build(o):
             'BSF_PROFILE', 'CROSS', 'TAPETY_DIR', 'NAPISY_POWITANIA_HOSTCXX'
         }:
             env.pop(key)
-    # Własne drzewo, stały zestaw flag; przy zmianie wejść kompilacji
-    # wymuszamy przebudowę również zależności nieujętych w starych regułach.
+    # Własne drzewo, stały zestaw flag; co przebudować, decyduje make (.d i stempel flag).
     config = {'cc': cc, 'cxx': cxx, 'cc_sha256': sha(Path(cc)), 'cxx_sha256': sha(Path(cxx)),
               'wideo': o.wideo, 'odswiezanie': o.odswiezanie}
     state = DEV / 'budowa.json'
     publication = DEV / 'pakowanie.json'
     previous = json.loads(state.read_text()) if state.exists() else None
     packed = json.loads(publication.read_text()) if publication.exists() else None
-    built_sources = previous['sources'] if previous else {}
-    # narzedzia/brb/: skrypty użyte przy kompilacji są jawnymi zależnościami w Makefile, reszta tylko pakuje i sprawdza.
-    def packaging_only(name):
-        return name.startswith('narzedzia/brb/') or name == 'narzedzia/package_muzyka.py'
-    force = previous is None or previous['config'] != config or any(
-        name == 'Makefile' or name.startswith('make/') or (name.startswith('narzedzia/') and not packaging_only(name))
-        or name not in sources
-        for name in sources.keys() | built_sources.keys() if sources.get(name) != built_sources.get(name))
-    args = ['make', '-j1', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}',
+    args = ['make', f'-j{os.cpu_count() or 1}', f'CC={cc}', f'CXX={cxx}', f'NAPISY_POWITANIA_HOSTCXX={cxx}',
             'CROSS=', 'BRB_BUILD=.brb-build', 'MUZYKA_W_ISO=0']
     env['MUZYKA_W_ISO'] = o.muzyka
     outputs = {'jadro': KERNEL, 'efi': EFI, 'tapety': WORK / 'tapety.pak',
@@ -203,10 +194,8 @@ def build(o):
     if all(path.is_file() for path in outputs.values()):
         inputs.update({key: sha(path) for key, path in outputs.items()})
     if previous != inputs:
-        if previous and any(inputs.get(key) != previous.get(key) for key in outputs):
-            force = True
         print('[BRB-DEV] Budowa lokalnego jądra, aplikacji i BPR.', flush=True)
-        run(args + (['-B'] if force else []) + ['all', 'check-kernel', 'ustawienia_blob.o', 'brb-uefi'], WORK, env)
+        run(args + ['all', 'check-kernel', 'ustawienia_blob.o', 'brb-uefi'], WORK, env)
         inputs.update({key: sha(path) for key, path in outputs.items()})
         zapis(state, inputs)
     else:
