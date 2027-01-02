@@ -178,6 +178,8 @@ SECTIONS
 
         *(.rodata)
         *(.rodata.*)
+        *(.lrodata)
+        *(.lrodata.*)
 
         *(.srodata)
         *(.srodata.*)
@@ -253,6 +255,8 @@ SECTIONS
 
         *(.data)
         *(.data.*)
+        *(.ldata)
+        *(.ldata.*)
 
         *(.sdata)
         *(.sdata.*)
@@ -289,6 +293,8 @@ SECTIONS
 
         *(.bss)
         *(.bss.*)
+        *(.lbss)
+        *(.lbss.*)
 
         *(.sbss)
         *(.sbss.*)

@@ -195,7 +195,7 @@ KERNEL_CXXFLAGS := \
 
 MBEDTLS_CFLAGS := \
 	-std=gnu11 \
-	-O2 \
+	-Os \
 	$(FREESTANDING_FLAGS) \
 	$(CPU_FLAGS) \
 	$(HARDEN_FLAGS) \
@@ -751,7 +751,7 @@ idt.o: jadro/arch/idt.cpp
 instalator.o: jadro/gui/instalator.cpp
 	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
 kernel.o: jadro/rdzen/kernel.cpp
-	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
+	$(CXX) $(KERNEL_CXXFLAGS) -Os -c $< -o $@
 loader.o: jadro/fs/loader.cpp
 	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
 podpis_paczki.o: jadro/fs/podpis_paczki.cpp jadro/fs/podpis_paczki.h jadro/aktualizacja/aktualizacja_klucz.h
@@ -765,7 +765,7 @@ pmm.o: jadro/mm/pmm.cpp
 przerwania.o: jadro/arch/przerwania.S
 	$(CC) $(ASM_FLAGS) -c $< -o $@
 psf.o: jadro/fs/psf.cpp
-	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
+	$(CXX) $(KERNEL_CXXFLAGS) -Os -c $< -o $@
 ring3.o: jadro/arch/ring3.S
 	$(CC) $(ASM_FLAGS) -c $< -o $@
 scheduler.o: jadro/bws/scheduler.cpp
@@ -805,7 +805,7 @@ BURSZTYN_AKT_TRUST_ROOT ?= release
 jadro/aktualizacja/aktualizacja_klucz.h: .aktualizacja_klucz_check
 
 aktualizacja.o: jadro/aktualizacja/aktualizacja.cpp jadro/aktualizacja/aktualizacja.h jadro/aktualizacja/aktualizacja_format.h jadro/aktualizacja/aktualizacja_klucz.h .aktualizacja_klucz_check
-	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
+	$(CXX) $(KERNEL_CXXFLAGS) -Os -c $< -o $@
 
 mbedtls_port.o: biblioteki/mbedtls/mbedtls_port.cpp biblioteki/mbedtls/bursztyn_mbedtls_config.h
 	$(CXX) $(KERNEL_CXXFLAGS) -c $< -o $@
@@ -847,7 +847,7 @@ usb.o: sterowniki/usb/usb.cpp sterowniki/usb/usb.h sterowniki/usb/xhci.h
 	$(CXX) $(KERNEL_CXXFLAGS) -I. -c $< -o $@
 
 xhci.o: sterowniki/usb/xhci.cpp sterowniki/usb/xhci.h sterowniki/usb/xhci_ring.h
-	$(CXX) $(KERNEL_CXXFLAGS) -I. -c $< -o $@
+	$(CXX) $(KERNEL_CXXFLAGS) -Os -I. -c $< -o $@
 
 xhci_ring.o: sterowniki/usb/xhci_ring.cpp sterowniki/usb/xhci_ring.h sterowniki/usb/xhci_trb.h
 	$(CXX) $(KERNEL_CXXFLAGS) -I. -c $< -o $@
