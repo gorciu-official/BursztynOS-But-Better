@@ -22,7 +22,7 @@ $(wildcard $(DEPFILES:.d=.o)): $(FLAGS_STAMP)
 $(BRB_OBIEKTY): $(FLAGS_STAMP)
 
 # Bloby pakowane skryptem przebudowuja sie po jego zmianie.
-BLOBY_KOMPRESOWANE := instalator_blob.o shell_blob.o przegladarka_blob.o husarz_worker_blob.o notatnik_blob.o eksplorator_blob.o kalkulator_blob.o test_blob.o demo_ui_blob.o kontrolki2_blob.o kontrolki3blob.o kontrolki4blob.o okno_informacyjne_blob.o snake_blob.o przegladarka_obrazow_blob.o aktualizacje_blob.o test_dzwieku_blob.o repro_blob.o menedzer_okien_blob.o pcm%_blob.o tarcza_blob.o tapety_blob.o ekran_blob.o diagnostyka_blob.o menedzer_zadan_blob.o kalendarz_blob.o grajek_blob.o fpu_probe_blob.o
+BLOBY_KOMPRESOWANE := instalator_blob.o shell_blob.o przegladarka_blob.o husarz_worker_blob.o notatnik_blob.o eksplorator_blob.o kalkulator_blob.o test_blob.o demo_ui_blob.o kontrolki2_blob.o kontrolki3blob.o kontrolki4blob.o okno_informacyjne_blob.o snake_blob.o przegladarka_obrazow_blob.o aktualizacje_blob.o test_dzwieku_blob.o repro_blob.o menedzer_okien_blob.o pcm440_blob.o pcm660_blob.o tarcza_blob.o tapety_blob.o ekran_blob.o diagnostyka_blob.o menedzer_zadan_blob.o kalendarz_blob.o grajek_blob.o fpu_probe_blob.o
 $(BLOBY_KOMPRESOWANE): narzedzia/kompresuj_blob.py
 
 # "make clean all -jN" nie moze sprzatac rownolegle z budowaniem.
